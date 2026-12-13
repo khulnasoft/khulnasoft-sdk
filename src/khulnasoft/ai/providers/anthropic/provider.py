@@ -20,15 +20,13 @@ if TYPE_CHECKING:
     from ...models.core import model as model_, params as params_
     from ...types import events, messages as messages_, tools as tools_
 
-    AnthropicClient = (
-        anthropic.DefaultAsyncHttpxClient | anthropic.AsyncAnthropic
-    )
-    AnthropicHTTPClient = anthropic.DefaultAsyncHttpxClient
-    AnthropicSDKClient = anthropic.AsyncAnthropic
+    type AnthropicClient = anthropic.DefaultAsyncHttpxClient | anthropic.AsyncAnthropic
+    type AnthropicHTTPClient = anthropic.DefaultAsyncHttpxClient
+    type AnthropicSDKClient = anthropic.AsyncAnthropic
 else:
-    AnthropicClient = Any
-    AnthropicHTTPClient = Any
-    AnthropicSDKClient = Any
+    type AnthropicClient = Any
+    type AnthropicHTTPClient = Any
+    type AnthropicSDKClient = Any
 
 _BASE_URL = "https://api.anthropic.com"
 _BASE_URL_ENV = "ANTHROPIC_BASE_URL"
@@ -39,14 +37,12 @@ _ANTHROPIC_VERSION = "2023-06-01"
 class AnthropicCompatibleProvider(base.Provider[AnthropicSDKClient]):
     """Callable provider for Anthropic-compatible APIs."""
 
-    handles: ClassVar[tuple[str, ...]] = ("anthropic", "@ai-sdk/anthropic")
+    handles: ClassVar[tuple[str, ...]] = ("anthropic", "@ai-toolkit/anthropic")
 
     provider_class_id: Literal["anthropic-compatible"] = "anthropic-compatible"
     anthropic_version: str = _ANTHROPIC_VERSION
 
-    _http_client: AnthropicHTTPClient | None = pydantic.PrivateAttr(
-        default=None
-    )
+    _http_client: AnthropicHTTPClient | None = pydantic.PrivateAttr(default=None)
     _close_client_on_aclose: bool = pydantic.PrivateAttr(default=False)
     _has_user_sdk_client: bool = pydantic.PrivateAttr(default=False)
 
@@ -54,12 +50,8 @@ class AnthropicCompatibleProvider(base.Provider[AnthropicSDKClient]):
         self._close_client_on_aclose = True
 
     def _set_runtime_client(self, client: AnthropicClient | None) -> None:
-        anthropic_sdk = (
-            _sdk.import_sdk(provider=self.name) if client is not None else None
-        )
-        if anthropic_sdk is not None and isinstance(
-            client, anthropic_sdk.AsyncAnthropic
-        ):
+        anthropic_sdk = _sdk.import_sdk(provider=self.name) if client is not None else None
+        if anthropic_sdk is not None and isinstance(client, anthropic_sdk.AsyncAnthropic):
             self._has_user_sdk_client = True
             self._close_client_on_aclose = False
             self._set_client(client)
@@ -93,9 +85,7 @@ class AnthropicCompatibleProvider(base.Provider[AnthropicSDKClient]):
     def client(self) -> AnthropicSDKClient:
         """Lazily-created SDK client for Anthropic-compatible requests."""
         if self._client is None:
-            self._set_client(
-                self._make_sdk_client(http_client=self._http_client)
-            )
+            self._set_client(self._make_sdk_client(http_client=self._http_client))
         return super().client
 
     def default_protocol(self) -> base.ProviderProtocol[AnthropicSDKClient]:
@@ -152,20 +142,14 @@ class AnthropicCompatibleProvider(base.Provider[AnthropicSDKClient]):
         if resolved_base_url is None and provider.id == "anthropic":
             resolved_base_url = _BASE_URL
         if resolved_base_url is None:
-            raise ValueError(
-                f"provider {provider.id!r} does not declare an API URL"
-            )
-        api_key_env, config_envs = base.provider_config(
-            provider, model_provider_config
-        )
+            raise ValueError(f"provider {provider.id!r} does not declare an API URL")
+        api_key_env, config_envs = base.provider_config(provider, model_provider_config)
         provider_instance = cls(
             name=provider.id,
             default_base_url=resolved_base_url,
             api_key_value=api_key,
             api_key_env=api_key_env,
-            base_url_env=_BASE_URL_ENV
-            if provider.id == "anthropic" and base_url is None
-            else None,
+            base_url_env=_BASE_URL_ENV if provider.id == "anthropic" and base_url is None else None,
             config_envs=config_envs,
             headers=dict(headers or {}),
             env=dict(env or {}),

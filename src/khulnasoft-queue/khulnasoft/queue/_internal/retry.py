@@ -16,7 +16,7 @@ _TRANSIENT_FOLLOW_UP_RETRY_SECONDS = 0.1
 DIRECTIVE_FOLLOW_UP_ATTEMPTS = 3
 
 
-async def retry_async_follow_up(
+async def retry_async_follow_up[T](
     operation: Callable[[], Awaitable[T]],
     *,
     event_prefix: str = "follow_up",
@@ -46,7 +46,7 @@ async def retry_async_follow_up(
     raise RuntimeError("retry loop exited without result or error")
 
 
-def retry_sync_follow_up(
+def retry_sync_follow_up[T](
     operation: Callable[[], T],
     *,
     event_prefix: str = "follow_up",

@@ -91,7 +91,7 @@ least 5 MiB. A maximum of 10,000 parts is supported.
 
 ## Requirements
 
-Python 3.10 or later. Dependencies:
+Python 3.12 or later. Dependencies:
 - `khulnasoft-internal-core>=0.2.0,<0.3.0`
 - `anyio>=4.0.0,<5`
 - `httpx2>=2`

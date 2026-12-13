@@ -64,21 +64,17 @@ def _should_capture_content() -> bool:
 
 def _semconv_name(sp: telemetry.Span) -> str:
     match sp.data:
-        case (
-            (telemetry.AiStreamSpanData() | telemetry.AiGenerateSpanData()) as d
-        ):
+        case (telemetry.AiStreamSpanData() | telemetry.AiGenerateSpanData()) as d:
             return f"chat {d.model}"
         case telemetry.EvaluateSpanData() as d:
             return f"evaluate {d.model}"
         case telemetry.EmbedSpanData() as d:
             return f"embeddings {d.model}"
         case (
-            (
-                telemetry.GenerateAudioSpanData()
-                | telemetry.GenerateImageSpanData()
-                | telemetry.GenerateVideoSpanData()
-            ) as d
-        ):
+            telemetry.GenerateAudioSpanData()
+            | telemetry.GenerateImageSpanData()
+            | telemetry.GenerateVideoSpanData()
+        ) as d:
             return f"generate_content {d.model}"
         case telemetry.RerankSpanData() as d:
             return f"rerank {d.model}"
@@ -253,13 +249,9 @@ def _semconv_request_attributes(params: Any) -> dict[str, Any]:
         for sampler in sampling.values():
             for name in _SEMCONV_SAMPLER_FIELDS:
                 value = _hack_get_field(sampler, name)
-                if isinstance(value, int | float) and not isinstance(
-                    value, bool
-                ):
+                if isinstance(value, int | float) and not isinstance(value, bool):
                     attrs[f"gen_ai.request.{name}"] = value
-    max_tokens = _hack_get_field(
-        _hack_get_field(params, "output"), "max_tokens"
-    )
+    max_tokens = _hack_get_field(_hack_get_field(params, "output"), "max_tokens")
     if isinstance(max_tokens, int):
         attrs["gen_ai.request.max_tokens"] = max_tokens
     effort = _hack_get_field(_hack_get_field(params, "reasoning"), "effort")
@@ -278,9 +270,7 @@ def _semconv_usage_attributes(usage: usage_.Usage) -> dict[str, Any]:
     if usage.cache_read_tokens is not None:
         attrs["gen_ai.usage.cache_read.input_tokens"] = usage.cache_read_tokens
     if usage.cache_write_tokens is not None:
-        attrs["gen_ai.usage.cache_creation.input_tokens"] = (
-            usage.cache_write_tokens
-        )
+        attrs["gen_ai.usage.cache_creation.input_tokens"] = usage.cache_write_tokens
     return attrs
 
 
@@ -301,17 +291,13 @@ def _attributes(sp: telemetry.Span, *, capture_content: bool) -> dict[str, Any]:
     # process trace_attrs
     attrs: dict[str, Any] = {
         # otel only allows scalar attribute values or lists of them
-        key: value
-        if isinstance(value, str | bool | int | float)
-        else repr(value)
+        key: value if isinstance(value, str | bool | int | float) else repr(value)
         for key, value in sp.trace_attrs.items()
     }
     if sp.replay:
         attrs["ai.replay"] = True
     match sp.data:
-        case (
-            (telemetry.AiStreamSpanData() | telemetry.AiGenerateSpanData()) as d
-        ):
+        case (telemetry.AiStreamSpanData() | telemetry.AiGenerateSpanData()) as d:
             attrs["gen_ai.operation.name"] = "chat"
             if d.provider is not None:
                 attrs["gen_ai.provider.name"] = d.provider
@@ -337,9 +323,7 @@ def _attributes(sp: telemetry.Span, *, capture_content: bool) -> dict[str, Any]:
                 attrs |= _semconv_usage_attributes(d.usage)
             if capture_content:
                 if d.tool_names:
-                    attrs["gen_ai.tool.definitions"] = (
-                        _semconv_tool_definitions(d.tool_names)
-                    )
+                    attrs["gen_ai.tool.definitions"] = _semconv_tool_definitions(d.tool_names)
                 attrs |= _semconv_content_attributes(
                     d.messages,
                     d.message,
@@ -363,12 +347,10 @@ def _attributes(sp: telemetry.Span, *, capture_content: bool) -> dict[str, Any]:
             if d.usage is not None:
                 attrs |= _semconv_usage_attributes(d.usage)
         case (
-            (
-                telemetry.GenerateAudioSpanData()
-                | telemetry.GenerateImageSpanData()
-                | telemetry.GenerateVideoSpanData()
-            ) as d
-        ):
+            telemetry.GenerateAudioSpanData()
+            | telemetry.GenerateImageSpanData()
+            | telemetry.GenerateVideoSpanData()
+        ) as d:
             attrs["gen_ai.operation.name"] = "generate_content"
             if d.provider is not None:
                 attrs["gen_ai.provider.name"] = d.provider
@@ -404,13 +386,9 @@ def _attributes(sp: telemetry.Span, *, capture_content: bool) -> dict[str, Any]:
                 attrs["error.type"] = "_OTHER"
             if capture_content:
                 if d.args is not None:
-                    attrs["gen_ai.tool.call.arguments"] = json.dumps(
-                        d.args, default=str
-                    )
+                    attrs["gen_ai.tool.call.arguments"] = json.dumps(d.args, default=str)
                 if d.result is not None:
-                    attrs["gen_ai.tool.call.result"] = json.dumps(
-                        d.result, default=str
-                    )
+                    attrs["gen_ai.tool.call.result"] = json.dumps(d.result, default=str)
         case telemetry.RunSpanData() as d:
             attrs["gen_ai.operation.name"] = "invoke_agent"
             attrs["gen_ai.agent.name"] = d.agent
@@ -426,9 +404,7 @@ def _attributes(sp: telemetry.Span, *, capture_content: bool) -> dict[str, Any]:
                 attrs |= _semconv_usage_attributes(d.usage)
             if capture_content:
                 if d.tool_names:
-                    attrs["gen_ai.tool.definitions"] = (
-                        _semconv_tool_definitions(d.tool_names)
-                    )
+                    attrs["gen_ai.tool.definitions"] = _semconv_tool_definitions(d.tool_names)
                 attrs |= _semconv_content_attributes(
                     d.messages, d.final_message, error=sp.error is not None
                 )
@@ -439,11 +415,7 @@ def _attributes(sp: telemetry.Span, *, capture_content: bool) -> dict[str, Any]:
         case telemetry.CustomSpanData() as d:
             for key, value in d.attrs.items():
                 # otel only allows scalar attribute values or lists of them
-                attrs[key] = (
-                    value
-                    if isinstance(value, str | bool | int | float)
-                    else repr(value)
-                )
+                attrs[key] = value if isinstance(value, str | bool | int | float) else repr(value)
     return attrs
 
 
@@ -462,36 +434,24 @@ def _derive_span_id(id_: str) -> int:
 # span right where we created it. that's why we're using a smuggling hack to
 # smuggle our ids in via a contextvar. fable is telling me that's a classic
 # trick.
-_smuggled_ids: contextvars.ContextVar[tuple[int, int] | None] = (
-    contextvars.ContextVar("otel_smuggled_ids", default=None)
+_smuggled_ids: contextvars.ContextVar[tuple[int, int] | None] = contextvars.ContextVar(
+    "otel_smuggled_ids", default=None
 )
 
 
-class _SmugglingIdGenerator(
-    opentelemetry.sdk.trace.id_generator.RandomIdGenerator
-):
+class _SmugglingIdGenerator(opentelemetry.sdk.trace.id_generator.RandomIdGenerator):
     """Fake id generator for smuggling ids via a contextvar."""
 
-    def __init__(
-        self, inner: opentelemetry.sdk.trace.id_generator.IdGenerator
-    ) -> None:
+    def __init__(self, inner: opentelemetry.sdk.trace.id_generator.IdGenerator) -> None:
         self._inner = inner  # stock id generator
 
     def generate_trace_id(self) -> int:
         smuggled = _smuggled_ids.get()
-        return (
-            smuggled[0]
-            if smuggled is not None
-            else self._inner.generate_trace_id()
-        )
+        return smuggled[0] if smuggled is not None else self._inner.generate_trace_id()
 
     def generate_span_id(self) -> int:
         smuggled = _smuggled_ids.get()
-        return (
-            smuggled[1]
-            if smuggled is not None
-            else self._inner.generate_span_id()
-        )
+        return smuggled[1] if smuggled is not None else self._inner.generate_span_id()
 
 
 @runtime_checkable
@@ -517,9 +477,7 @@ class OtelAdapter:
         self._live: dict[str, opentelemetry.trace.Span] = {}
 
         self._is_capturing_content = (
-            _should_capture_content()
-            if capture_content is None
-            else capture_content
+            _should_capture_content() if capture_content is None else capture_content
         )
 
         self._is_smuggling_ids = False
@@ -531,9 +489,7 @@ class OtelAdapter:
             provider.id_generator = _SmugglingIdGenerator(provider.id_generator)
             self._is_smuggling_ids = True
 
-        self._tracer = opentelemetry.trace.get_tracer(
-            "ai", tracer_provider=provider
-        )
+        self._tracer = opentelemetry.trace.get_tracer("ai", tracer_provider=provider)
 
     def span_name(self, span: telemetry.Span, /) -> str:
         """Return the exported otel span name.  Override to customize."""
@@ -565,9 +521,7 @@ class OtelAdapter:
         if isinstance(self._provider, _Flushable):
             self._provider.shutdown()
 
-    def _parent_context(
-        self, span: telemetry.Span
-    ) -> opentelemetry.context.Context | None:
+    def _parent_context(self, span: telemetry.Span) -> opentelemetry.context.Context | None:
         # sometimes we need to set a parent span that isn't currently live.
         if span.parent_id is None or span.parent_id in self._live:
             # here the parent span is actually live, proceed as normal
@@ -602,9 +556,7 @@ class OtelAdapter:
             opentelemetry.context.Context(),
         )
 
-    async def __call__(
-        self, span: telemetry.Span, /
-    ) -> AsyncGenerator[None, Any]:
+    async def __call__(self, span: telemetry.Span, /) -> AsyncGenerator[None, Any]:
         parent_context = self._parent_context(span)
 
         # convert framework's span ids into otel's and prepare for smuggling

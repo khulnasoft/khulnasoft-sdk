@@ -1,7 +1,7 @@
 [project]
 name = "khulnasoft-queue-example-custom-transport"
 version = "0.1.0"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "khulnasoft-queue>=0.6.0",
 ]

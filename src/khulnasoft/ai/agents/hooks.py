@@ -80,14 +80,10 @@ class HookRegistry:
                 runtime_.Runtime,
             ],
         ] = {}
-        self._pending_resolutions: dict[
-            str, dict[str, Any] | BaseException
-        ] = {}
+        self._pending_resolutions: dict[str, dict[str, Any] | BaseException] = {}
 
 
-_hook_registry: contextvars.ContextVar[HookRegistry] = contextvars.ContextVar(
-    "hook_registry"
-)
+_hook_registry: contextvars.ContextVar[HookRegistry] = contextvars.ContextVar("hook_registry")
 
 
 def _registry(registry: HookRegistry | None) -> HookRegistry:
@@ -305,9 +301,7 @@ def resolve_hook(
         else:
             resolution = data
     else:
-        raise TypeError(
-            f"Expected dict or pydantic model, got {type(data).__name__}"
-        )
+        raise TypeError(f"Expected dict or pydantic model, got {type(data).__name__}")
 
     reg = _registry(registry)
 
@@ -341,9 +335,7 @@ def defer_hook(
     from inbound conversion) and needs to surface it back through the
     awaiting ``ai.hook(...)`` site as a structured suspension.
     """
-    resolve_hook(
-        hook_part.hook_id, HookDeferredException(hook_part), registry=registry
-    )
+    resolve_hook(hook_part.hook_id, HookDeferredException(hook_part), registry=registry)
 
 
 async def cancel_hook(

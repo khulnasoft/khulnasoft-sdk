@@ -51,6 +51,7 @@ The shared include defines these Poe tasks:
 
 - `lint`: runs `$RUFF_CHECK` and `$RUFF_FORMAT` in parallel.
 - `fix`: runs `$RUFF_CHECK_FIX`, then `$RUFF_FORMAT_FIX`.
+- `format`: runs `$RUFF_FORMAT_FIX`.
 - `typecheck`: runs `$POE typecheck-mypy` and `$POE typecheck-ty` in parallel.
 - `typecheck-mypy`: runs `$MYPY`.
 - `typecheck-ty`: runs `$TY`.

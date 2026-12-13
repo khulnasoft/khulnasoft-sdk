@@ -114,7 +114,7 @@ def _populate_model_inputs(
 
     Tool execution sets ``model_input`` directly; this fills in the
     value for results that were reconstructed from a wire round-trip
-    (e.g. the AI SDK UI inbound path) and never had it computed.
+    (e.g. the KHULNASOFT AI UI inbound path) and never had it computed.
     """
     for msg in messages:
         if msg.role != "tool":
@@ -1005,7 +1005,7 @@ def deferred_tool_result(
 
     The hook itself is surfaced separately via the ``HookPart`` already
     emitted by ``ai.hook()`` (status=``"pending"``) which downstream
-    consumers (e.g. the ai-sdk UI bridge) use to render the actual
+    consumers (e.g. the KHULNASOFT AI UI bridge) use to render the actual
     approval state.
     """
     part = types.messages.ToolResultPart(

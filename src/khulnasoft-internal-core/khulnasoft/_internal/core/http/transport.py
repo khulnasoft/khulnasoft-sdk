@@ -11,7 +11,7 @@ from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
 from datetime import timedelta
 from types import TracebackType
-from typing import Any, Final, TypeAlias, cast, final
+from typing import Any, Final, cast, final
 
 import anyio
 import httpx2 as httpx
@@ -21,15 +21,15 @@ from khulnasoft._internal.core.http._compat import is_async_http_client
 from khulnasoft._internal.core.polyfills import StrEnum
 from khulnasoft._internal.core.time import to_seconds_float
 
-PrimitiveData: TypeAlias = str | int | float | bool | None
-HeaderTypes: TypeAlias = (
+PrimitiveData = str | int | float | bool | None
+HeaderTypes = (
     httpx.Headers
     | Mapping[str, str]
     | Mapping[bytes, bytes]
     | Sequence[tuple[str, str]]
     | Sequence[tuple[bytes, bytes]]
 )
-QueryParamTypes: TypeAlias = (
+QueryParamTypes = (
     httpx.QueryParams
     | Mapping[str, PrimitiveData | Sequence[PrimitiveData]]
     | list[tuple[str, PrimitiveData]]
@@ -72,7 +72,17 @@ class _NoTimeout:
 
 
 NO_TIMEOUT: Final = _NoTimeout()
-RequestTimeout: TypeAlias = timedelta | _NoTimeout | None
+
+
+@final
+class _NoReadTimeout:
+    """Disable read timeouts while retaining the client's other limits."""
+
+    __slots__ = ()
+
+
+NO_READ_TIMEOUT: Final = _NoReadTimeout()
+RequestTimeout = timedelta | _NoTimeout | _NoReadTimeout | None
 
 
 class ReadResponsePolicy(StrEnum):
@@ -166,6 +176,18 @@ class BaseTransport(abc.ABC):
                 headers.setdefault("content-type", body.content_type)
             case RawBody():
                 content = body.data
+
+        if timeout is NO_READ_TIMEOUT:
+            request = client.build_request(
+                method,
+                _normalize_path(path),
+                params=params,
+                headers=headers,
+                json=json,
+                content=content,
+            )
+            request.extensions["timeout"] = {**request.extensions["timeout"], "read": None}
+            return request
 
         if timeout is NO_TIMEOUT:
             return client.build_request(
@@ -367,15 +389,22 @@ class _SyncStreamingRequest(StreamingRequest):
         if self._closed:
             raise anyio.ClosedResourceError
         self._closed = True
-        try:
-            self._put(_STREAM_EOF)
-        except BaseException:
-            self._thread.join()
-            raise
+        early_error: BaseException | None = None
+        if not self._finished.is_set() or self._response is None:
+            try:
+                self._put(_STREAM_EOF)
+            except anyio.BrokenResourceError as exc:
+                early_error = exc
+        else:
+            early_error = anyio.BrokenResourceError()
         self._thread.join()
         self._raise_worker_error()
         if self._response is None:
+            if early_error is not None:
+                raise early_error
             raise anyio.BrokenResourceError
+        if early_error is not None and self._response.is_success:
+            raise anyio.BrokenResourceError from early_error
         self._completed = True
         return _SyncStreamingResponse(self._response, self._chunk_size)
 
@@ -540,16 +569,25 @@ class _AsyncStreamingRequest(StreamingRequest):
         if self._closed:
             raise anyio.ClosedResourceError
         self._closed = True
+        early_error: BaseException | None = None
+        if self._done.is_set() and self._response is not None:
+            early_error = anyio.BrokenResourceError()
         try:
             await self._send.aclose()
             await self._done.wait()
+        except anyio.BrokenResourceError as exc:
+            early_error = exc
         except BaseException:
             with anyio.CancelScope(shield=True):
                 await self.abort()
             raise
         self._raise_worker_error()
         if self._response is None:
+            if early_error is not None:
+                raise early_error
             raise anyio.BrokenResourceError
+        if early_error is not None and self._response.is_success:
+            raise anyio.BrokenResourceError from early_error
         self._completed = True
         return _AsyncStreamingResponse(self._response, self._chunk_size)
 

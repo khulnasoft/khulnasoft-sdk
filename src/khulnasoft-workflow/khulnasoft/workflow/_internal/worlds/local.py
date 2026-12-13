@@ -226,7 +226,7 @@ def dumps_js(data: Any) -> bytes:
     return text.encode()
 
 
-def read_json(path: pathlib.Path, schema: type[T] | w.WireAdaptor[T]) -> T | None:
+def read_json[T: w.BaseModel](path: pathlib.Path, schema: type[T] | w.WireAdaptor[T]) -> T | None:
     if not path.exists():
         return None
     return schema.from_wire(_decode_js(json.loads(path.read_text(encoding="utf-8"))))

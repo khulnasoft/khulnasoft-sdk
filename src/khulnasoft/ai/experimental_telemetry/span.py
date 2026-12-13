@@ -293,8 +293,8 @@ def create_span(
     While telemetry is off (see :func:`is_enabled`) this returns a noop
     span instead.
     """
-    # Lazy import to avoid circular import: sink.py imports span.py.
-    from .sink import is_enabled as _is_enabled
+    # Lazy import to avoid circular import: adapters.py imports span.py.
+    from .adapters import is_enabled as _is_enabled
 
     if isinstance(name_or_data, str):
         name = name_or_data

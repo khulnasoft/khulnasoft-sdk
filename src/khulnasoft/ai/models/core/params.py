@@ -317,7 +317,7 @@ class InferenceRequestParams:
     Note that not all providers support attaching tags to inference
     requests, and the ones that do might place restrictions on length of
     the tags collections as well as restrictions on individual tag value
-    length.  For example, Vercel AI Gateway limits the number of tags to
+    length.  For example, Khulnasoft AI Gateway limits the number of tags to
     10 and the length of each tag to 64 characters.
     """
 
@@ -345,13 +345,9 @@ class InferenceRequestParams:
     extra_body: Mapping[str, Any] | None = None
     """Extra body arguments to pass to the provider API."""
 
-    def with_temperature(
-        self, temperature: float | ModelProviderDefault
-    ) -> Self:
+    def with_temperature(self, temperature: float | ModelProviderDefault) -> Self:
         temp_sampling_params: SamplerParamsMap = {
-            TemperatureSamplerParams: TemperatureSamplerParams(
-                temperature=temperature
-            )
+            TemperatureSamplerParams: TemperatureSamplerParams(temperature=temperature)
         }
 
         if type(self.sampling) is ModelProviderDefault:
@@ -361,9 +357,7 @@ class InferenceRequestParams:
 
         return dataclasses.replace(self, sampling=sampling)
 
-    def with_reasoning_effort(
-        self, effort: str | ModelProviderDefault | None
-    ) -> Self:
+    def with_reasoning_effort(self, effort: str | ModelProviderDefault | None) -> Self:
         return dataclasses.replace(
             self,
             reasoning=ReasoningParams(effort=effort),

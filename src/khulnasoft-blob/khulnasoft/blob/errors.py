@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
 class BlobError(Exception):
@@ -44,6 +44,6 @@ class BlobContentLengthError(BlobError):
     pass
 
 
-class CredentialKind(str, Enum):
+class CredentialKind(StrEnum):
     TOKEN = "token"
     OIDC = "oidc"

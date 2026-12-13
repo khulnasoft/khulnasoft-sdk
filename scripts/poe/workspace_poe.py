@@ -21,6 +21,7 @@ QUIET_FAILURE_DETAIL = "workspace_poe.failure.detail"
 TEST_FAILURE_DETAILS = "workspace_poe.test.failure_details"
 ROOT_TASKS = {
     "fix": "fix-root",
+    "format": "format-root",
     "lint": "lint-root",
     "test": "test-root",
     "typecheck": "typecheck-root",
@@ -82,7 +83,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if command == "root-task" and args:
             return run_root_task(args[0], args[1:])
         if command == "tool-group" and len(args) == 1:
-            if args[0] not in {"fix", "lint", "typecheck"}:
+            if args[0] not in {"fix", "format", "lint", "typecheck"}:
                 raise SystemExit(f"unsupported tool group: {args[0]}")
             return run_tool_group(args[0])
         if command == "hook" and len(args) == 1:
@@ -365,6 +366,10 @@ def run_tool_group(task: str) -> int:
                 env_command("ruff format", os.environ["RUFF_FORMAT_FIX"]),
             ]
         )
+    if task == "format":
+        return run_command(
+            env_command("ruff format", os.environ["RUFF_FORMAT_FIX"], category="format")
+        )
     if task == "lint":
         commands = [
             env_command("ruff check", os.environ["RUFF_CHECK"], category="lint"),
@@ -387,6 +392,8 @@ def run_root_task(task: str, argv: Sequence[str]) -> int:
         return subprocess.call((sys.executable, "scripts/release.py", "check-new-package-versions"))
     if task == "fix-root":
         return run_tool_group("fix")
+    if task == "format-root":
+        return run_tool_group("format")
     if task == "lint-root":
         commands = [
             env_command("ruff check", os.environ["RUFF_CHECK"], category="lint"),

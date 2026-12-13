@@ -22,6 +22,7 @@ def mock_env_clear(monkeypatch: pytest.MonkeyPatch) -> Generator[None, None, Non
     for name in (
         "KHULNASOFT_TOKEN",
         "KHULNASOFT_TEAM_ID",
+        "KHULNASOFT_ORG_ID",
         "KHULNASOFT_PROJECT_ID",
         "KHULNASOFT_OIDC_TOKEN",
         "KHULNASOFT_OIDC_TOKEN_HEADER",

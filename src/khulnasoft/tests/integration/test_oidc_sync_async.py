@@ -254,6 +254,47 @@ class TestGetCredentials:
         assert creds.project_id == "prj_from_env"
         assert creds.team_id == "team_from_env"
 
+    def test_get_credentials_from_env_with_org_id(self, mock_env_clear, monkeypatch):
+        """Test KHULNASOFT_ORG_ID resolves credentials without KHULNASOFT_TEAM_ID."""
+        from khulnasoft.oidc import get_credentials
+
+        monkeypatch.setenv("KHULNASOFT_TOKEN", "env_token")
+        monkeypatch.setenv("KHULNASOFT_PROJECT_ID", "prj_from_env")
+        monkeypatch.setenv("KHULNASOFT_ORG_ID", "org_from_env")
+
+        creds = get_credentials()
+
+        assert creds.token == "env_token"
+        assert creds.project_id == "prj_from_env"
+        assert creds.team_id == "org_from_env"
+
+    def test_get_credentials_org_id_preferred_over_team_id(self, mock_env_clear, monkeypatch):
+        """Test KHULNASOFT_ORG_ID wins over KHULNASOFT_TEAM_ID in env fallback."""
+        from khulnasoft.oidc import get_credentials
+
+        monkeypatch.setenv("KHULNASOFT_TOKEN", "env_token")
+        monkeypatch.setenv("KHULNASOFT_PROJECT_ID", "prj_from_env")
+        monkeypatch.setenv("KHULNASOFT_ORG_ID", "org_from_env")
+        monkeypatch.setenv("KHULNASOFT_TEAM_ID", "team_from_env")
+
+        creds = get_credentials()
+
+        assert creds.team_id == "org_from_env"
+
+    def test_get_credentials_explicit_team_id_wins_over_org_id(self, mock_env_clear, monkeypatch):
+        """Test an explicit team_id wins over KHULNASOFT_ORG_ID."""
+        from khulnasoft.oidc import get_credentials
+
+        monkeypatch.setenv("KHULNASOFT_TOKEN", "env_token")
+        monkeypatch.setenv("KHULNASOFT_PROJECT_ID", "prj_from_env")
+        monkeypatch.setenv("KHULNASOFT_ORG_ID", "org_from_env")
+
+        creds = get_credentials(team_id="team_explicit")
+
+        assert creds.token == "env_token"
+        assert creds.project_id == "prj_from_env"
+        assert creds.team_id == "team_explicit"
+
     def test_get_credentials_missing_raises_error(self, mock_env_clear):
         """Test that missing credentials raises RuntimeError."""
         from khulnasoft.oidc import get_credentials

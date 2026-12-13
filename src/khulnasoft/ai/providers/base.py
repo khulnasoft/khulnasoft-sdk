@@ -48,9 +48,7 @@ def _exclude_if_none(v: Any) -> bool:
 
 def _generic_origin(cls: type[Any]) -> type[Any]:
     # if this is a generic class, return the original class
-    return (
-        getattr(cls, "__pydantic_generic_metadata__", {}).get("origin") or cls
-    )
+    return getattr(cls, "__pydantic_generic_metadata__", {}).get("origin") or cls
 
 
 def _class_id_default(
@@ -130,14 +128,10 @@ class ProviderProtocol(pydantic.BaseModel, Generic[ClientT]):
 
         protocol_class_id = value.get("protocol_class_id")
         if not isinstance(protocol_class_id, str):
-            raise ValueError(
-                "provider protocol data must include protocol_class_id"
-            )
+            raise ValueError("provider protocol data must include protocol_class_id")
         protocol_type = _PROTOCOL_REGISTRY.get(protocol_class_id)
         if protocol_type is None:
-            raise ValueError(
-                f"unknown provider protocol_class_id: {protocol_class_id!r}"
-            )
+            raise ValueError(f"unknown provider protocol_class_id: {protocol_class_id!r}")
         return protocol_type.model_validate(value)
 
     def stream(
@@ -152,9 +146,7 @@ class ProviderProtocol(pydantic.BaseModel, Generic[ClientT]):
         provider: str,
     ) -> AsyncGenerator[events.Event]:
         """Stream a language-model response using *client*."""
-        raise NotImplementedError(
-            f"protocol {type(self).__name__!r} does not support stream()"
-        )
+        raise NotImplementedError(f"protocol {type(self).__name__!r} does not support stream()")
 
     async def generate(
         self,
@@ -172,9 +164,7 @@ class ProviderProtocol(pydantic.BaseModel, Generic[ClientT]):
         Optional: protocols that don't implement it fall back to the
         streaming path in :func:`ai.experimental_generate`.
         """
-        raise NotImplementedError(
-            f"protocol {type(self).__name__!r} does not support generate()"
-        )
+        raise NotImplementedError(f"protocol {type(self).__name__!r} does not support generate()")
 
     async def evaluate(
         self,
@@ -183,18 +173,14 @@ class ProviderProtocol(pydantic.BaseModel, Generic[ClientT]):
         state: evaluation.EvaluationInput,
         questions: Mapping[
             str,
-            evaluation.ChoiceQuestion
-            | evaluation.ScoreQuestion
-            | evaluation.NoulQuestion,
+            evaluation.ChoiceQuestion | evaluation.ScoreQuestion | evaluation.NoulQuestion,
         ],
         *,
         params: evaluation.EvaluationParams,
         provider: str,
     ) -> items.Item[dict[str, Any]]:
         """Evaluate typed questions against shared state using *client*."""
-        raise NotImplementedError(
-            f"protocol {type(self).__name__!r} does not support evaluate()"
-        )
+        raise NotImplementedError(f"protocol {type(self).__name__!r} does not support evaluate()")
 
     async def generate_image(
         self,
@@ -207,8 +193,7 @@ class ProviderProtocol(pydantic.BaseModel, Generic[ClientT]):
     ) -> items.Item[list[messages_.FilePart]]:
         """Generate images with a dedicated image model using *client*."""
         raise NotImplementedError(
-            f"protocol {type(self).__name__!r} does not support "
-            f"generate_image()"
+            f"protocol {type(self).__name__!r} does not support generate_image()"
         )
 
     async def generate_video(
@@ -222,8 +207,7 @@ class ProviderProtocol(pydantic.BaseModel, Generic[ClientT]):
     ) -> items.Item[list[messages_.FilePart]]:
         """Generate videos with a dedicated video model using *client*."""
         raise NotImplementedError(
-            f"protocol {type(self).__name__!r} does not support "
-            f"generate_video()"
+            f"protocol {type(self).__name__!r} does not support generate_video()"
         )
 
     async def generate_audio(
@@ -237,8 +221,7 @@ class ProviderProtocol(pydantic.BaseModel, Generic[ClientT]):
     ) -> items.Item[list[messages_.FilePart]]:
         """Generate speech with a dedicated speech model using *client*."""
         raise NotImplementedError(
-            f"protocol {type(self).__name__!r} does not support "
-            f"generate_audio()"
+            f"protocol {type(self).__name__!r} does not support generate_audio()"
         )
 
     async def embed(
@@ -251,9 +234,7 @@ class ProviderProtocol(pydantic.BaseModel, Generic[ClientT]):
         provider: str,
     ) -> items.Item[list[list[float]]]:
         """Embed text values with a dedicated embedding model using *client*."""
-        raise NotImplementedError(
-            f"protocol {type(self).__name__!r} does not support embed()"
-        )
+        raise NotImplementedError(f"protocol {type(self).__name__!r} does not support embed()")
 
     async def transcribe(
         self,
@@ -265,9 +246,7 @@ class ProviderProtocol(pydantic.BaseModel, Generic[ClientT]):
         provider: str,
     ) -> items.Item[transcriptions.Transcription]:
         """Transcribe audio with a transcription model using *client*."""
-        raise NotImplementedError(
-            f"protocol {type(self).__name__!r} does not support transcribe()"
-        )
+        raise NotImplementedError(f"protocol {type(self).__name__!r} does not support transcribe()")
 
     async def rerank(
         self,
@@ -280,9 +259,7 @@ class ProviderProtocol(pydantic.BaseModel, Generic[ClientT]):
         provider: str,
     ) -> items.Item[list[reranking.RankedDocument]]:
         """Rerank documents with a dedicated reranking model using *client*."""
-        raise NotImplementedError(
-            f"protocol {type(self).__name__!r} does not support rerank()"
-        )
+        raise NotImplementedError(f"protocol {type(self).__name__!r} does not support rerank()")
 
 
 class Provider(pydantic.BaseModel, Generic[ClientT]):
@@ -300,15 +277,11 @@ class Provider(pydantic.BaseModel, Generic[ClientT]):
     default_base_url: str
     protocol_override: ProviderProtocol[Any] | None = pydantic.Field(
         default=None,
-        exclude_if=cast(
-            "Callable[[Any], bool]", weakref.proxy(_exclude_if_none)
-        ),
+        exclude_if=cast("Callable[[Any], bool]", weakref.proxy(_exclude_if_none)),
     )
     api_key_value: str | None = pydantic.Field(
         default=None,
-        exclude_if=cast(
-            "Callable[[Any], bool]", weakref.proxy(_exclude_if_none)
-        ),
+        exclude_if=cast("Callable[[Any], bool]", weakref.proxy(_exclude_if_none)),
     )
     api_key_env: str | None = None
     base_url_env: str | None = None
@@ -407,9 +380,7 @@ class Provider(pydantic.BaseModel, Generic[ClientT]):
             raise ValueError("provider data must include provider_class_id")
         provider_type = _PROVIDER_CLASS_REGISTRY.get(provider_class_id)
         if provider_type is None:
-            raise ValueError(
-                f"unknown provider_class_id: {provider_class_id!r}"
-            )
+            raise ValueError(f"unknown provider_class_id: {provider_class_id!r}")
         return provider_type.model_validate(value)
 
     @property
@@ -439,9 +410,7 @@ class Provider(pydantic.BaseModel, Generic[ClientT]):
             return self.api_key_value
         if self.api_key_env is None:
             return None
-        return self.env.get(self.api_key_env) or os.environ.get(
-            self.api_key_env
-        )
+        return self.env.get(self.api_key_env) or os.environ.get(self.api_key_env)
 
     def is_configured(self) -> bool:
         """Return ``True`` when all required provider config is available."""
@@ -533,9 +502,7 @@ class Provider(pydantic.BaseModel, Generic[ClientT]):
         state: evaluation.EvaluationInput,
         questions: Mapping[
             str,
-            evaluation.ChoiceQuestion
-            | evaluation.ScoreQuestion
-            | evaluation.NoulQuestion,
+            evaluation.ChoiceQuestion | evaluation.ScoreQuestion | evaluation.NoulQuestion,
         ],
         *,
         params: evaluation.EvaluationParams,

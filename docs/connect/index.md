@@ -137,7 +137,7 @@ All async functions have synchronous equivalents in the `sync` submodule.
 
 ## Requirements
 
-Python 3.10 or later. Dependencies:
+Python 3.12 or later. Dependencies:
 - `khulnasoft-internal-core`
 - `khulnasoft-oidc[verify]`
 - `httpx2`

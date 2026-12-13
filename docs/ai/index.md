@@ -75,8 +75,8 @@ src/khulnasoft/ai/
 ├── util.py              # Utility functions (TaskGroup, MultiWaiter, merge)
 ├── errors.py            # Error hierarchy (AIError, ProviderError, ...)
 ├── type_utils.py        # Type variable binding and resolution helpers
-└── ui/                  # AI SDK UI protocol adaptation
-    └── ai_sdk/          # outbound_stream, outbound_messages, inbound_messages, ...
+└── ui/                  # KHULNASOFT AI UI protocol adaptation
+    └── sdk/              # outbound_stream, outbound_messages, inbound_messages, ...
 ```
 
 ## Key concepts

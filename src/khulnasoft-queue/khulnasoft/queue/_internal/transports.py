@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, ForwardRef, Generic, Literal, TypeAlias, TypeVar, cast
+from typing import Any, ForwardRef, Literal, TypeVar, cast
 
 import inspect
 import json
@@ -36,7 +36,7 @@ from .types import (
 
 T = TypeVar("T")
 
-TransportKind: TypeAlias = Literal[
+TransportKind = Literal[
     "json",
     "byte-buffer",
     "byte-stream",
@@ -113,7 +113,7 @@ class ByteStreamTransport:
         return AsyncStreamPayload(payload)
 
 
-class RawJsonTransport(Generic[T]):
+class RawJsonTransport[T]:
     content_type = CONTENT_TYPE_JSON
 
     def __init__(
@@ -142,7 +142,7 @@ class RawJsonTransport(Generic[T]):
         return cast("T", json.loads(text, cls=self.json_decoder))
 
 
-class TypedJsonTransport(Generic[T]):
+class TypedJsonTransport[T]:
     content_type = CONTENT_TYPE_JSON
 
     def __init__(self, model: type[T]) -> None:

@@ -83,19 +83,19 @@ responsibilities.
 | [`otel.py`](src/khulnasoft/ai/experimental_telemetry/otel.py) | OpenTelemetry adapter |
 | [`utils/`](src/khulnasoft/ai/experimental_telemetry/utils/) | Console adapter, span viewer |
 
-## `ui/` — AI SDK UI protocol adaptation
+## `ui/` — KHULNASOFT AI UI protocol adaptation
 
 | Module | Purpose |
 |--------|---------|
-| [`ui/ai_sdk/outbound_stream.py`](src/khulnasoft/ai/ui/ai_sdk/outbound_stream.py) | Public entry points: `to_stream`, `to_sse`, `serialize_event`, `format_sse`, `format_done_sse` |
-| [`ui/ai_sdk/outbound_state.py`](src/khulnasoft/ai/ui/ai_sdk/outbound_state.py) | `_StreamState`: single-pass state machine converting internal events to AI SDK UI stream events |
-| [`ui/ai_sdk/outbound_messages.py`](src/khulnasoft/ai/ui/ai_sdk/outbound_messages.py) | `to_ui_messages`, `bundle_to_wire_output` |
-| [`ui/ai_sdk/inbound_messages.py`](src/khulnasoft/ai/ui/ai_sdk/inbound_messages.py) | `to_messages` (inbound UI messages → internal messages) |
-| [`ui/ai_sdk/approvals.py`](src/khulnasoft/ai/ui/ai_sdk/approvals.py) | Approval hook helpers |
-| [`ui/ai_sdk/ui_events.py`](src/khulnasoft/ai/ui/ai_sdk/ui_events.py) | UI stream event types (`UIMessageStreamEvent`, `UITextStartEvent`, `UIToolOutputAvailableEvent`, ...) |
-| [`ui/ai_sdk/ui_messages.py`](src/khulnasoft/ai/ui/ai_sdk/ui_messages.py) | `UIMessage` |
-| [`ui/ai_sdk/id_utils.py`](src/khulnasoft/ai/ui/ai_sdk/id_utils.py) | ID generation utilities |
-| [`ui/ai_sdk/tool_utils.py`](src/khulnasoft/ai/ui/ai_sdk/tool_utils.py) | `normalize_tool_input` |
+| [`ui/sdk/outbound_stream.py`](src/khulnasoft/ai/ui/sdk/outbound_stream.py) | Public entry points: `to_stream`, `to_sse`, `serialize_event`, `format_sse`, `format_done_sse` |
+| [`ui/sdk/outbound_state.py`](src/khulnasoft/ai/ui/sdk/outbound_state.py) | `_StreamState`: single-pass state machine converting internal events to KHULNASOFT AI UI stream events |
+| [`ui/sdk/outbound_messages.py`](src/khulnasoft/ai/ui/sdk/outbound_messages.py) | `to_ui_messages`, `bundle_to_wire_output` |
+| [`ui/sdk/inbound_messages.py`](src/khulnasoft/ai/ui/sdk/inbound_messages.py) | `to_messages` (inbound UI messages → internal messages) |
+| [`ui/sdk/approvals.py`](src/khulnasoft/ai/ui/sdk/approvals.py) | Approval hook helpers |
+| [`ui/sdk/ui_events.py`](src/khulnasoft/ai/ui/sdk/ui_events.py) | UI stream event types (`UIMessageStreamEvent`, `UITextStartEvent`, `UIToolOutputAvailableEvent`, ...) |
+| [`ui/sdk/ui_messages.py`](src/khulnasoft/ai/ui/sdk/ui_messages.py) | `UIMessage` |
+| [`ui/sdk/id_utils.py`](src/khulnasoft/ai/ui/sdk/id_utils.py) | ID generation utilities |
+| [`ui/sdk/tool_utils.py`](src/khulnasoft/ai/ui/sdk/tool_utils.py) | `normalize_tool_input` |
 
 ## Directory sizes
 
@@ -106,7 +106,7 @@ The refactor split the largest modules:
 | `agents/agent.py` | 1,697 | `agent.py` + `agent_tools.py` + `agent_streaming.py` | ~1,790 |
 | `types/events.py` | 916 | `events.py` + `agent_events.py` + `message_hydrator.py` | ~1,000 |
 | `experimental_telemetry/span.py` | 1,215 | `span.py` + `span_data.py` + `clock.py` + `sink.py` + `adapters.py` | ~1,380 |
-| `ui/ai_sdk/outbound_stream.py` | 677 | `outbound_stream.py` + `outbound_state.py` | ~680 |
+| `ui/sdk/outbound_stream.py` | 677 | `outbound_stream.py` + `outbound_state.py` | ~680 |
 
 Line counts grow slightly because docstrings and type annotations are
 preserved across the split; the benefit is separation of concerns, not

@@ -6,7 +6,7 @@ Restore typed data with ``Span[MyData].model_validate(...)``.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Protocol
 
 import pydantic
 from typing_extensions import TypeVar
@@ -25,7 +25,7 @@ else:
     _InferenceParams = Any
 
 
-class SpanData:
+class SpanData(Protocol):
     """Anything with a ``kind`` is span data.
 
     Implement it with a pydantic model to make your own typed spans::

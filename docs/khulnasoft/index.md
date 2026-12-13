@@ -87,7 +87,7 @@ print(env.KHULNASOFT_GIT_COMMIT_SHA)
 
 ## Requirements
 
-Python 3.10 or later. See [`pyproject.toml`](../../pyproject.toml) for the full dependency list.
+Python 3.12 or later. See [`pyproject.toml`](../../pyproject.toml) for the full dependency list.
 
 ## Related
 

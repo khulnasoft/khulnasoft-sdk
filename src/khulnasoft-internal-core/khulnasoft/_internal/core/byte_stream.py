@@ -12,7 +12,7 @@ import io
 import tempfile
 from collections.abc import AsyncIterator
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
-from typing import Protocol, TypeAlias, cast
+from typing import Protocol, cast
 
 import anyio
 
@@ -35,10 +35,10 @@ class AsyncByteReader(Protocol):
     async def read(self, size: int = -1, /) -> bytes: ...
 
 
-BytesLike: TypeAlias = bytes | bytearray | memoryview
-SyncByteSource: TypeAlias = BytesLike | SyncByteReader
-AsyncByteSource: TypeAlias = AsyncByteReader
-RawByteSource: TypeAlias = SyncByteSource | AsyncByteSource
+BytesLike = bytes | bytearray | memoryview
+SyncByteSource = BytesLike | SyncByteReader
+AsyncByteSource = AsyncByteReader
+RawByteSource = SyncByteSource | AsyncByteSource
 
 
 class ReadableByteStream(Protocol):

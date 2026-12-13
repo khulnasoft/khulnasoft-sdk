@@ -196,10 +196,13 @@ class MessageBundle(pydantic.BaseModel):
 SpecialToolResult = ContentOutput | MessageBundle
 
 _SPECIAL_TOOL_RESULT_ADAPTER: pydantic.TypeAdapter[SpecialToolResult] = pydantic.TypeAdapter(
-    Annotated[
-        SpecialToolResult,
-        pydantic.Field(discriminator="type"),
-    ]
+    cast(
+        Any,
+        Annotated[
+            SpecialToolResult,
+            pydantic.Field(discriminator="type"),
+        ],
+    )
 )
 
 

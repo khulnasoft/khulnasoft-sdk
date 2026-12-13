@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Concatenate, Generic, ParamSpec, TypeVar
+from typing import Any, Concatenate
 
 import codecs
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Mapping
@@ -14,10 +14,6 @@ from .asynctools import iter_async_iterator
 
 _DEFAULT_READ_SIZE = 64 * 1024
 _DEFAULT_DELIMITER_LIMIT = 64 * 1024
-
-_P = ParamSpec("_P")
-_R = TypeVar("_R")
-_T = TypeVar("_T")
 
 
 class AsyncIteratorByteReceiveStream(ByteReceiveStream):
@@ -65,12 +61,12 @@ def buffered_byte_receive_stream(
     return BufferedByteReceiveStream(AsyncIteratorByteReceiveStream(stream))
 
 
-class _SyncStreamPayloadBase(Generic[_T]):
-    def __init__(self, stream: Iterator[_T]) -> None:
+class _SyncStreamPayloadBase[T]:
+    def __init__(self, stream: Iterator[T]) -> None:
         self._stream = stream
         self._consumed = False
 
-    def __iter__(self) -> Iterator[_T]:
+    def __iter__(self) -> Iterator[T]:
         if self._consumed:
             return iter(())
         self._consumed = True
@@ -96,14 +92,11 @@ class _ReadGuard:
         self._reading = False
 
 
-_S = TypeVar("_S", bound=_ReadGuard)
-
-
-def _guarded_read(
-    func: Callable[Concatenate[_S, _P], Awaitable[_R]],
-) -> Callable[Concatenate[_S, _P], Awaitable[_R]]:
+def _guarded_read[S: _ReadGuard, **P, R](
+    func: Callable[Concatenate[S, P], Awaitable[R]],
+) -> Callable[Concatenate[S, P], Awaitable[R]]:
     @wraps(func)
-    async def wrapper(self: _S, *args: _P.args, **kwargs: _P.kwargs) -> _R:
+    async def wrapper(self: S, *args: P.args, **kwargs: P.kwargs) -> R:
         if self._reading:
             raise anyio.BusyResourceError(f"reading from {type(self).__name__}")
         self._reading = True
@@ -115,15 +108,15 @@ def _guarded_read(
     return wrapper
 
 
-def _guarded_iter(
-    func: Callable[Concatenate[_S, _P], AsyncIterator[_T]],
-) -> Callable[Concatenate[_S, _P], AsyncIterator[_T]]:
+def _guarded_iter[S: _ReadGuard, **P, T](
+    func: Callable[Concatenate[S, P], AsyncIterator[T]],
+) -> Callable[Concatenate[S, P], AsyncIterator[T]]:
     @wraps(func)
     async def wrapper(
-        self: _S,
-        *args: _P.args,
-        **kwargs: _P.kwargs,
-    ) -> AsyncIterator[_T]:
+        self: S,
+        *args: P.args,
+        **kwargs: P.kwargs,
+    ) -> AsyncIterator[T]:
         if self._reading:
             raise anyio.BusyResourceError(f"reading from {type(self).__name__}")
         self._reading = True

@@ -11,7 +11,7 @@ from collections.abc import AsyncIterable, Callable
 from typing import TypeVar
 
 from .. import util
-from ..types import agent_events as agent_events_, events as events_
+from ..types import agent_events as agent_events_, messages as messages_
 from ..types.messages import Part
 from . import runtime
 
@@ -20,7 +20,7 @@ S = TypeVar("S")
 R = TypeVar("R")
 
 
-def _process_interrupted_hooks(messages: list[events_.Message]) -> None:
+def _process_interrupted_hooks(messages: list[messages_.Message]) -> None:
     """Detect an interrupted hook tail and mangle ``messages`` in place.
 
     This prepares the next agent run to resume correctly.
@@ -67,7 +67,7 @@ def _process_interrupted_hooks(messages: list[events_.Message]) -> None:
 
         new_parts: list[Part] = []
         for part in prev.parts:
-            if isinstance(part, events_.ToolCallPart) and part.tool_call_id in completed_by_id:
+            if isinstance(part, messages_.ToolCallPart) and part.tool_call_id in completed_by_id:
                 part = part.model_copy(update={"cached_result": completed_by_id[part.tool_call_id]})
             new_parts.append(part)
 

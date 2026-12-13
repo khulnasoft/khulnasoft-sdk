@@ -71,7 +71,7 @@ async def wait_for_sleep_to_finish() -> str:
 async def wait_for_sleep_to_time_out() -> str:
     try:
         await asyncio.wait_for(asyncio.sleep(20), timeout=1)
-    except asyncio.TimeoutError:
+    except TimeoutError:
         return "timed out"
     return "unexpectedly finished"
 

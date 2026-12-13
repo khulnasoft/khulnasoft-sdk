@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Iterable, Iterator
 from datetime import timedelta
 from os import PathLike
-from typing import Any, TypeVar
+from typing import Any
 
 from khulnasoft._internal.blob.core import (
     AsyncBlobOpsClient,
@@ -23,14 +23,12 @@ from khulnasoft.blob.types import (
     UploadProgressEvent,
 )
 
-_T = TypeVar("_T")
 
-
-def _run_sync_blob_operation(
-    operation: Callable[[SyncBlobOpsClient], Coroutine[None, None, _T]],
+def _run_sync_blob_operation[T](
+    operation: Callable[[SyncBlobOpsClient], Coroutine[None, None, T]],
     *,
     token: str | None = None,
-) -> _T:
+) -> T:
     with SyncBlobOpsClient() as client:
         # Keep exactly one sync bridge at the wrapper boundary.
         return iter_coroutine(operation(client))

@@ -33,8 +33,8 @@ class _Connection:
 
 
 # Connection pool stored in contextvar, scoped to Agent.run()
-_pool: contextvars.ContextVar[dict[str, _Connection] | None] = (
-    contextvars.ContextVar("mcp_connections", default=None)
+_pool: contextvars.ContextVar[dict[str, _Connection] | None] = contextvars.ContextVar(
+    "mcp_connections", default=None
 )
 
 _pool_lock = asyncio.Lock()
@@ -71,22 +71,17 @@ async def ensure_connection_pool() -> AsyncIterator[dict[str, _Connection]]:
 
 async def _get_or_create_connection(
     key: str,
-    transport_factory: Callable[
-        [], contextlib.AbstractAsyncContextManager[Any]
-    ],
+    transport_factory: Callable[[], contextlib.AbstractAsyncContextManager[Any]],
 ) -> mcp.client.session.ClientSession:
     """Get an existing connection or create a new one."""
     mcp_session = _import_mcp_module("mcp.client.session")
-    client_session = cast(
-        "type[mcp.client.session.ClientSession]", mcp_session.ClientSession
-    )
+    client_session = cast("type[mcp.client.session.ClientSession]", mcp_session.ClientSession)
 
     pool = _pool.get()
 
     if pool is None:
         raise RuntimeError(
-            "MCP tools must be used inside agent.run(). "
-            "The connection pool is not initialized."
+            "MCP tools must be used inside agent.run(). The connection pool is not initialized."
         )
 
     async with _pool_lock:
@@ -117,40 +112,28 @@ async def _get_or_create_connection(
 def _make_tool_fn(
     connection_key: str,
     tool_name: str,
-    transport_factory: Callable[
-        [], contextlib.AbstractAsyncContextManager[Any]
-    ],
+    transport_factory: Callable[[], contextlib.AbstractAsyncContextManager[Any]],
 ) -> Callable[..., Awaitable[Any]]:
     """Create a tool function that manages its own connection."""
 
     async def call_tool(**kwargs: Any) -> Any:
         mcp_types = _import_mcp_module("mcp.types")
-        text_content = cast(
-            "type[mcp.types.TextContent]", mcp_types.TextContent
-        )
+        text_content = cast("type[mcp.types.TextContent]", mcp_types.TextContent)
 
-        client = await _get_or_create_connection(
-            connection_key, transport_factory
-        )
+        client = await _get_or_create_connection(connection_key, transport_factory)
         try:
             result = await asyncio.wait_for(
                 client.call_tool(tool_name, kwargs),
                 timeout=30.0,
             )
         except TimeoutError as e:
-            raise RuntimeError(
-                f"MCP tool call timed out after 30 seconds: {tool_name}"
-            ) from e
+            raise RuntimeError(f"MCP tool call timed out after 30 seconds: {tool_name}") from e
 
         if result.is_error:
             error_text = " ".join(
-                part.text
-                for part in result.content
-                if isinstance(part, text_content)
+                part.text for part in result.content if isinstance(part, text_content)
             )
-            raise RuntimeError(
-                f"MCP tool error: {error_text or 'Unknown error'}"
-            )
+            raise RuntimeError(f"MCP tool error: {error_text or 'Unknown error'}")
 
         if result.structured_content is not None:
             return result.structured_content
@@ -220,9 +203,7 @@ async def get_stdio_tools(
     result = await client.list_tools()
 
     return [
-        _mcp_tool_to_native(
-            mcp_tool, connection_key, transport_factory, tool_prefix
-        )
+        _mcp_tool_to_native(mcp_tool, connection_key, transport_factory, tool_prefix)
         for mcp_tool in result.tools
     ]
 
@@ -268,15 +249,11 @@ async def get_http_tools(
         )
 
     async with ensure_connection_pool():
-        client = await _get_or_create_connection(
-            connection_key, transport_factory
-        )
+        client = await _get_or_create_connection(connection_key, transport_factory)
         result = await client.list_tools()
 
     return [
-        _mcp_tool_to_native(
-            mcp_tool, connection_key, transport_factory, tool_prefix
-        )
+        _mcp_tool_to_native(mcp_tool, connection_key, transport_factory, tool_prefix)
         for mcp_tool in result.tools
     ]
 
@@ -284,9 +261,7 @@ async def get_http_tools(
 def _mcp_tool_to_native(
     mcp_tool: mcp.types.Tool,
     connection_key: str,
-    transport_factory: Callable[
-        [], contextlib.AbstractAsyncContextManager[Any]
-    ],
+    transport_factory: Callable[[], contextlib.AbstractAsyncContextManager[Any]],
     tool_prefix: str | None,
 ) -> AgentTool:
     """Convert an MCP tool to a native AgentTool.

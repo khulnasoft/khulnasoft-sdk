@@ -28,9 +28,7 @@ if TYPE_CHECKING:
 class EmbedParams:
     """Parameters for embedding generation."""
 
-    provider_options: Mapping[str, Any] = dataclasses.field(
-        default_factory=dict
-    )
+    provider_options: Mapping[str, Any] = dataclasses.field(default_factory=dict)
     """Provider-specific options, keyed by provider name."""
 
 
@@ -52,9 +50,7 @@ async def embed(
         input_count=len(values),
     )
     async with telemetry.span(data) as sp:
-        item = await model.provider.embed(
-            model, values, params=params or EmbedParams()
-        )
+        item = await model.provider.embed(model, values, params=params or EmbedParams())
         sp.data.usage = item.usage
         sp.data.output_count = len(item.value)
         if item.value:

@@ -16,9 +16,7 @@ class TypeSafeSDK(Protocol):
     TypeSafeAPIError: type[typesafe_sdk.TypeSafeAPIError]
     TypeSafeAPIConnectionError: type[typesafe_sdk.TypeSafeAPIConnectionError]
     TypeSafeAPITimeoutError: type[typesafe_sdk.TypeSafeAPITimeoutError]
-    TypeSafeAPIResponseValidationError: type[
-        typesafe_sdk.TypeSafeAPIResponseValidationError
-    ]
+    TypeSafeAPIResponseValidationError: type[typesafe_sdk.TypeSafeAPIResponseValidationError]
 
 
 def import_sdk(*, provider: str = "typesafe") -> TypeSafeSDK:

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Generic, Protocol, TypeAlias, TypeVar, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 import contextlib
 import logging
@@ -15,7 +15,7 @@ from collections.abc import (
 )
 from contextlib import AbstractAsyncContextManager, AbstractContextManager
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from threading import Lock
 from urllib.parse import urljoin, urlsplit
@@ -94,10 +94,10 @@ class SyncHttpResponse(HttpResponse, Protocol):
     def json(self) -> Any: ...
 
 
-PushDeliveryBody: TypeAlias = bytes | Iterable[bytes] | AsyncIterable[bytes]
-AsyncPushDeliveryBody: TypeAlias = bytes | AsyncIterable[bytes]
-PushDeliveryInput: TypeAlias = PushDeliveryBody | HttpResponse
-AsyncPushDeliveryInput: TypeAlias = AsyncPushDeliveryBody | AsyncHttpMessage
+PushDeliveryBody = bytes | Iterable[bytes] | AsyncIterable[bytes]
+AsyncPushDeliveryBody = bytes | AsyncIterable[bytes]
+PushDeliveryInput = PushDeliveryBody | HttpResponse
+AsyncPushDeliveryInput = AsyncPushDeliveryBody | AsyncHttpMessage
 
 
 class SyncHttpClient(Protocol):
@@ -148,27 +148,26 @@ class AsyncHttpClient(Protocol):
     async def aclose(self) -> None: ...
 
 
-SyncHttpClientFactory: TypeAlias = Callable[..., SyncHttpClient]
-AsyncHttpClientFactory: TypeAlias = Callable[..., AsyncHttpClient]
-_ClientT = TypeVar("_ClientT", bound=SyncHttpClient | AsyncHttpClient)
+SyncHttpClientFactory = Callable[..., SyncHttpClient]
+AsyncHttpClientFactory = Callable[..., AsyncHttpClient]
 
 
 @dataclass(kw_only=True)
-class _HttpClientPoolEntry(Generic[_ClientT]):
-    client: _ClientT
+class _HttpClientPoolEntry[ClientT: SyncHttpClient | AsyncHttpClient]:
+    client: ClientT
     in_use: int = 0
 
 
-class _HttpClientPool(Generic[_ClientT]):
+class _HttpClientPool[ClientT: SyncHttpClient | AsyncHttpClient]:
     def __init__(self, *, max_size: int | None = 32) -> None:
         if max_size is not None and max_size < 1:
             raise ValueError("max_size must be positive or None")
         self._max_size = max_size
-        self._clients: dict[object, _HttpClientPoolEntry[_ClientT]] = {}
+        self._clients: dict[object, _HttpClientPoolEntry[ClientT]] = {}
         self._lru: list[object] = []
         self._lock = Lock()
 
-    def acquire(self, key: object, factory: Callable[[], _ClientT]) -> _ClientT:
+    def acquire(self, key: object, factory: Callable[[], ClientT]) -> ClientT:
         with self._lock:
             entry = self._clients.get(key)
             if entry is None:
@@ -180,7 +179,7 @@ class _HttpClientPool(Generic[_ClientT]):
             entry.in_use += 1
             return entry.client
 
-    def release(self, key: object) -> list[_ClientT]:
+    def release(self, key: object) -> list[ClientT]:
         with self._lock:
             entry = self._clients.get(key)
             if entry is None:
@@ -192,7 +191,7 @@ class _HttpClientPool(Generic[_ClientT]):
                 self._mark_recent(key)
             return self._evict_if_needed_locked()
 
-    def reset(self) -> list[_ClientT]:
+    def reset(self) -> list[ClientT]:
         with self._lock:
             clients = [entry.client for entry in self._clients.values()]
             self._clients.clear()
@@ -206,8 +205,8 @@ class _HttpClientPool(Generic[_ClientT]):
             pass
         self._lru.append(key)
 
-    def _evict_if_needed_locked(self) -> list[_ClientT]:
-        evicted: list[_ClientT] = []
+    def _evict_if_needed_locked(self) -> list[ClientT]:
+        evicted: list[ClientT] = []
         if self._max_size is None:
             return evicted
         while len(self._clients) > self._max_size:
@@ -320,8 +319,8 @@ def parse_retry_after(response: AsyncHttpResponse) -> int | None:
         except (TypeError, ValueError):
             return None
         if retry_at.tzinfo is None:
-            retry_at = retry_at.replace(tzinfo=timezone.utc)
-        delay = (retry_at.astimezone(timezone.utc) - datetime.now(timezone.utc)).total_seconds()
+            retry_at = retry_at.replace(tzinfo=UTC)
+        delay = (retry_at.astimezone(UTC) - datetime.now(UTC)).total_seconds()
         return max(1, int(delay))
     return max(1, parsed) if parsed >= 0 else None
 

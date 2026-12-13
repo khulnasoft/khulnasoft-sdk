@@ -142,9 +142,7 @@ class ProviderAPIError(ProviderError):
         self.param = param
         self.type = error_type
         self.is_retryable = (
-            _is_retryable_status(
-                http_context.status_code if http_context else None
-            )
+            _is_retryable_status(http_context.status_code if http_context else None)
             if is_retryable is None
             else is_retryable
         )
@@ -319,9 +317,7 @@ def http_status_to_provider_status_error_class(
 
 
 def _is_retryable_status(status_code: int | None) -> bool:
-    return status_code is not None and (
-        status_code in {408, 409, 429} or status_code >= 500
-    )
+    return status_code is not None and (status_code in {408, 409, 429} or status_code >= 500)
 
 
 __all__ = [

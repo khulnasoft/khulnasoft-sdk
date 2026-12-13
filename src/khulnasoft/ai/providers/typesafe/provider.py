@@ -19,13 +19,11 @@ if TYPE_CHECKING:
 
     from ...models.core import model as model_
 
-    TypeSafeClient = typesafe_sdk.AsyncTypeSafeClient
-    TypeSafeRuntimeClient = (
-        typesafe_sdk.AsyncTypeSafeClient | httpx2.AsyncClient
-    )
+    type TypeSafeClient = typesafe_sdk.AsyncTypeSafeClient
+    type TypeSafeRuntimeClient = typesafe_sdk.AsyncTypeSafeClient | httpx2.AsyncClient
 else:
-    TypeSafeClient = Any
-    TypeSafeRuntimeClient = Any
+    type TypeSafeClient = Any
+    type TypeSafeRuntimeClient = Any
 
 _BASE_URL = "https://api.typesafe.ai"
 _BASE_URL_ENV = "TYPESAFE_BASE_URL"
@@ -103,11 +101,7 @@ class TypeSafeProvider(base.Provider[TypeSafeClient]):
         """Close the provider-created SDK client, if any."""
         # Closing the SDK client also closes its HTTP client, so leave
         # clients built around a user-supplied HTTP client open.
-        if (
-            self._client is not None
-            and not self._has_user_sdk_client
-            and self._http_client is None
-        ):
+        if self._client is not None and not self._has_user_sdk_client and self._http_client is None:
             client, self._client = self._client, None
             await client.aclose()
 
@@ -151,12 +145,8 @@ class TypeSafeProvider(base.Provider[TypeSafeClient]):
         client: TypeSafeRuntimeClient | None = None,
         protocol: base.ProviderProtocol[Any] | None = None,
     ) -> base.Provider[TypeSafeClient]:
-        api_key_env, config_envs = base.provider_config(
-            provider, model_provider_config
-        )
-        resolved_base_url = base_url or base.provider_base_url(
-            provider, model_provider_config
-        )
+        api_key_env, config_envs = base.provider_config(provider, model_provider_config)
+        resolved_base_url = base_url or base.provider_base_url(provider, model_provider_config)
         return cls(
             name=provider.id,
             default_base_url=resolved_base_url or _BASE_URL,

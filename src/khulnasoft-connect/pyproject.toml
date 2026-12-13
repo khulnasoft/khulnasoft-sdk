@@ -7,7 +7,7 @@ name = "khulnasoft-connect"
 dynamic = ["version", "dependencies"]
 description = "Python SDK for Khulnasoft Connect"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE", "LICENSE.*"]
 
@@ -16,7 +16,7 @@ path = "_khulnasoft_hatch_build.py"
 
 [tool.khulnasoft.release.dependencies]
 dependencies = [
-    "khulnasoft-internal-core>=0.2.0,<0.3.0",
+    "khulnasoft-internal-core>=0.2.0,<0.4.0",
     "khulnasoft-oidc[verify]>=0.8.0",
     # HTTP goes through internal-core's transports, but `httpx2.Response` is part
     # of this package's public surface (`ConnectApiError.response`) and is

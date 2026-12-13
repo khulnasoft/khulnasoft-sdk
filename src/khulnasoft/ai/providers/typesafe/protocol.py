@@ -15,9 +15,9 @@ if TYPE_CHECKING:
 
     from ...models.core import model as model_
 
-    TypeSafeClient = typesafe_sdk.AsyncTypeSafeClient
+    type TypeSafeClient = typesafe_sdk.AsyncTypeSafeClient
 else:
-    TypeSafeClient = Any
+    type TypeSafeClient = Any
 
 
 class TypeSafeSystemOneProtocol(base.ProviderProtocol[TypeSafeClient]):
@@ -65,9 +65,7 @@ class TypeSafeSystemOneProtocol(base.ProviderProtocol[TypeSafeClient]):
                 extra_body=options,
             )
         except typesafe.TypeSafeError as exc:
-            raise errors.map_error(
-                exc, provider=provider, model_id=model.id
-            ) from exc
+            raise errors.map_error(exc, provider=provider, model_id=model.id) from exc
 
         # JSON mode turns integer score level keys into the string keys used
         # by the shared answer models. Score legends only echo the question's

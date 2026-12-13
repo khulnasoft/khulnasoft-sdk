@@ -57,9 +57,7 @@ class Transcription(pydantic.BaseModel):
 class TranscribeParams:
     """Parameters for transcription."""
 
-    provider_options: Mapping[str, Any] = dataclasses.field(
-        default_factory=dict
-    )
+    provider_options: Mapping[str, Any] = dataclasses.field(default_factory=dict)
     """Provider-specific options, keyed by provider name."""
 
 
@@ -82,9 +80,7 @@ async def transcribe(
         provider=model.provider.name,
     )
     async with telemetry.span(data) as sp:
-        item = await model.provider.transcribe(
-            model, audio, params=params or TranscribeParams()
-        )
+        item = await model.provider.transcribe(model, audio, params=params or TranscribeParams())
         sp.data.usage = item.usage
         sp.data.duration_seconds = item.value.duration_seconds
         if item.warnings:

@@ -88,11 +88,7 @@ def _line(sp: telemetry.Span) -> str:
             break
     duration = (end - started) / 1e9
     replay = "↻ " if sp.replay else ""
-    error = (
-        f"  ✗ {sp.error.type}: {_short(sp.error.message)}"
-        if sp.error is not None
-        else ""
-    )
+    error = f"  ✗ {sp.error.type}: {_short(sp.error.message)}" if sp.error is not None else ""
     return f"{replay}{_label(sp)}  {duration:.2f}s{error}"
 
 
@@ -112,16 +108,12 @@ class ConsoleAdapter:
         replay = "↻ " if span.replay else ""
         self._out.write(f"▸ {'  ' * depth}{replay}{_label(span)}\n")
 
-    async def on_span_event(
-        self, span: telemetry.Span, event: telemetry.SpanEvent
-    ) -> None:
+    async def on_span_event(self, span: telemetry.Span, event: telemetry.SpanEvent) -> None:
         depth = self._depth.get(span.id, 0) + 1
         offset_ms = (event.time_ns - (span.started_at or 0)) / 1e6
         attrs = ", ".join(f"{k}={v!r}" for k, v in event.attrs.items())
         suffix = f" ({_short(attrs)})" if attrs else ""
-        self._out.write(
-            f"· {'  ' * depth}{event.name} +{offset_ms:.0f}ms{suffix}\n"
-        )
+        self._out.write(f"· {'  ' * depth}{event.name} +{offset_ms:.0f}ms{suffix}\n")
 
     async def on_span_end(self, span: telemetry.Span) -> None:
         self._ended.setdefault(span.trace_id, []).append(span)
@@ -140,9 +132,7 @@ class ConsoleAdapter:
 
         def render(s: telemetry.Span, prefix: str, kid_prefix: str) -> None:
             lines.append(prefix + _line(s))
-            kids = sorted(
-                children.get(s.id, []), key=lambda c: c.started_at or 0
-            )
+            kids = sorted(children.get(s.id, []), key=lambda c: c.started_at or 0)
             for i, kid in enumerate(kids):
                 last = i == len(kids) - 1
                 render(

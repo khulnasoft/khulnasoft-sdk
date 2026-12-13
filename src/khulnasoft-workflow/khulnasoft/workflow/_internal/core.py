@@ -7,7 +7,7 @@ import functools
 import inspect
 import random as _random
 from collections.abc import AsyncIterator, Callable, Coroutine, Generator, Iterator
-from typing import TYPE_CHECKING, Any, Generic, ParamSpec, TypeVar, overload
+from typing import TYPE_CHECKING, Any, ParamSpec, TypeVar, overload
 
 import pydantic
 
@@ -105,7 +105,7 @@ def _bind_arguments(
     return tuple(positional), keyword
 
 
-class Workflow(Generic[P, T]):
+class Workflow[**P, T]:
     def __init__(
         self,
         func: Callable[P, Coroutine[Any, Any, T]],
@@ -129,7 +129,7 @@ class Workflow(Generic[P, T]):
         return self._registry.namespace
 
 
-class Step(Generic[P, T]):
+class Step[**P, T]:
     def __init__(
         self,
         func: Callable[P, Coroutine[Any, Any, T]],
@@ -182,7 +182,7 @@ _builtin_steps: dict[str, BuiltinStep[Any, Any]] = {}
 
 
 @overload
-def builtin_step(func: Callable[P, Coroutine[Any, Any, T]]) -> BuiltinStep[P, T]: ...
+def builtin_step[**P, T](func: Callable[P, Coroutine[Any, Any, T]]) -> BuiltinStep[P, T]: ...
 
 
 @overload
@@ -191,7 +191,7 @@ def builtin_step(
 ) -> Callable[[Callable[P, Coroutine[Any, Any, T]]], BuiltinStep[P, T]]: ...
 
 
-def builtin_step(
+def builtin_step[**P, T](
     func: Callable[P, Coroutine[Any, Any, T]] | None = None,
     *,
     max_retries: int = DEFAULT_MAX_RETRIES,
@@ -252,7 +252,7 @@ def random() -> _random.Random:
     return ctx.random()
 
 
-class HookEvent(Generic[T]):
+class HookEvent[T]:
     def __init__(self, *, correlation_id: str, token: str) -> None:
         self._correlation_id = correlation_id
         self._token = token

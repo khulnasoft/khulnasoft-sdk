@@ -20,13 +20,13 @@ if TYPE_CHECKING:
     from ...models.core import model as model_, params as params_
     from ...types import events, messages as messages_, tools as tools_
 
-    OpenAIClient = openai.DefaultAsyncHttpxClient | openai.AsyncOpenAI
-    OpenAIHTTPClient = openai.DefaultAsyncHttpxClient
-    OpenAISDKClient = openai.AsyncOpenAI
+    type OpenAIClient = openai.DefaultAsyncHttpxClient | openai.AsyncOpenAI
+    type OpenAIHTTPClient = openai.DefaultAsyncHttpxClient
+    type OpenAISDKClient = openai.AsyncOpenAI
 else:
-    OpenAIClient = Any
-    OpenAIHTTPClient = Any
-    OpenAISDKClient = Any
+    type OpenAIClient = Any
+    type OpenAIHTTPClient = Any
+    type OpenAISDKClient = Any
 
 _BASE_URL = "https://api.openai.com/v1"
 _BASE_URL_ENV = "OPENAI_BASE_URL"
@@ -38,8 +38,8 @@ class OpenAICompatibleProvider(base.Provider[OpenAISDKClient]):
 
     handles: ClassVar[tuple[str, ...]] = (
         "openai",
-        "@ai-sdk/openai",
-        "@ai-sdk/openai-compatible",
+        "@ai-toolkit/openai",
+        "@ai-toolkit/openai-compatible",
     )
 
     provider_class_id: Literal["openai-compatible"] = "openai-compatible"
@@ -52,12 +52,8 @@ class OpenAICompatibleProvider(base.Provider[OpenAISDKClient]):
         self._close_client_on_aclose = True
 
     def _set_runtime_client(self, client: OpenAIClient | None) -> None:
-        openai_sdk = (
-            _sdk.import_sdk(provider=self.name) if client is not None else None
-        )
-        if openai_sdk is not None and isinstance(
-            client, openai_sdk.AsyncOpenAI
-        ):
+        openai_sdk = _sdk.import_sdk(provider=self.name) if client is not None else None
+        if openai_sdk is not None and isinstance(client, openai_sdk.AsyncOpenAI):
             self._has_user_sdk_client = True
             self._close_client_on_aclose = False
             self._set_client(client)
@@ -89,9 +85,7 @@ class OpenAICompatibleProvider(base.Provider[OpenAISDKClient]):
     def client(self) -> OpenAISDKClient:
         """Lazily-created SDK client for OpenAI-compatible requests."""
         if self._client is None:
-            self._set_client(
-                self._make_sdk_client(http_client=self._http_client)
-            )
+            self._set_client(self._make_sdk_client(http_client=self._http_client))
         return super().client
 
     def default_protocol(self) -> base.ProviderProtocol[OpenAISDKClient]:
@@ -148,20 +142,14 @@ class OpenAICompatibleProvider(base.Provider[OpenAISDKClient]):
         if resolved_base_url is None and provider.id == "openai":
             resolved_base_url = _BASE_URL
         if resolved_base_url is None:
-            raise ValueError(
-                f"provider {provider.id!r} does not declare an API URL"
-            )
-        api_key_env, config_envs = base.provider_config(
-            provider, model_provider_config
-        )
+            raise ValueError(f"provider {provider.id!r} does not declare an API URL")
+        api_key_env, config_envs = base.provider_config(provider, model_provider_config)
         provider_instance = cls(
             name=provider.id,
             default_base_url=resolved_base_url,
             api_key_value=api_key,
             api_key_env=api_key_env,
-            base_url_env=_BASE_URL_ENV
-            if provider.id == "openai" and base_url is None
-            else None,
+            base_url_env=_BASE_URL_ENV if provider.id == "openai" and base_url is None else None,
             config_envs=config_envs,
             headers=dict(headers or {}),
             env=dict(env or {}),

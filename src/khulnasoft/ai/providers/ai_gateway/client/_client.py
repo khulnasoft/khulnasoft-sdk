@@ -116,9 +116,7 @@ class GatewayClient:
             headers["ai-embedding-model-specification-version"] = spec_version
             headers["ai-model-id"] = model.id
         elif model_type == "transcription":
-            headers["ai-transcription-model-specification-version"] = (
-                spec_version
-            )
+            headers["ai-transcription-model-specification-version"] = spec_version
             headers["ai-model-id"] = model.id
         elif model_type == "reranking":
             headers["ai-reranking-model-specification-version"] = spec_version
@@ -167,9 +165,7 @@ class GatewayClient:
         model_type: ModelType,
         spec_version: str = "3",
     ) -> httpx.Response:
-        headers = self.model_headers(
-            model, model_type=model_type, spec_version=spec_version
-        )
+        headers = self.model_headers(model, model_type=model_type, spec_version=spec_version)
         try:
             response = await self._http.post(
                 self.url(path, spec_version=spec_version),

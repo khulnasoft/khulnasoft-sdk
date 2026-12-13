@@ -50,12 +50,7 @@ def _validate_address(address: str, url: str) -> None:
     """Allow only public unicast addresses, including embedded IPv4 targets."""
     ip = ipaddress.ip_address(address)
     if isinstance(ip, ipaddress.IPv6Address):
-        if (
-            ip.scope_id is not None
-            or ip.is_site_local
-            or ip.sixtofour
-            or ip.teredo
-        ):
+        if ip.scope_id is not None or ip.is_site_local or ip.sixtofour or ip.teredo:
             raise DownloadError(url, status_text="Non-public IP address")
         if ip.ipv4_mapped is not None:
             ip = ip.ipv4_mapped
@@ -68,9 +63,7 @@ def _validate_address(address: str, url: str) -> None:
 def _validate_url(url: httpx.URL) -> None:
     """Use the HTTP client's parser so validation and requests agree."""
     if url.scheme not in _ALLOWED_SCHEMES:
-        raise DownloadError(
-            str(url), status_text=f"Unsupported URL scheme: {url.scheme!r}"
-        )
+        raise DownloadError(str(url), status_text=f"Unsupported URL scheme: {url.scheme!r}")
     host = url.host.lower().rstrip(".")
     if (
         not host
@@ -97,9 +90,7 @@ class _DownloadTransport(httpx.AsyncHTTPTransport):
             limits=httpx.Limits(max_keepalive_connections=0),
         )
 
-    async def handle_async_request(
-        self, request: httpx.Request
-    ) -> httpx.Response:
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         url = request.url
         _validate_url(url)
         async with asyncio.timeout(_DNS_TIMEOUT):
@@ -111,9 +102,7 @@ class _DownloadTransport(httpx.AsyncHTTPTransport):
             )
         addresses = list(dict.fromkeys(record[4][0] for record in records))
         if not addresses:
-            raise DownloadError(
-                str(url), status_text="Hostname has no addresses"
-            )
+            raise DownloadError(str(url), status_text="Hostname has no addresses")
         # Reject the entire DNS answer before connecting, not just the first IP.
         for address in addresses:
             _validate_address(address, str(url))
@@ -159,9 +148,7 @@ async def download(
     """
     try:
         if max_bytes < 0:
-            raise DownloadError(
-                url, status_text="max_bytes must be non-negative"
-            )
+            raise DownloadError(url, status_text="max_bytes must be non-negative")
         current = httpx.URL(url)
         async with httpx.AsyncClient(
             transport=_DownloadTransport(),
@@ -172,9 +159,7 @@ async def download(
                 async with client.stream("GET", current) as resp:
                     if resp.has_redirect_location:
                         if redirect_count == _MAX_REDIRECTS:
-                            raise DownloadError(
-                                url, status_text="Too many redirects"
-                            )
+                            raise DownloadError(url, status_text="Too many redirects")
                         current = current.join(resp.headers["location"])
                         continue
                     if not resp.is_success:
@@ -184,20 +169,12 @@ async def download(
                             status_text=resp.reason_phrase or "",
                         )
                     length = resp.headers.get("content-length")
-                    if (
-                        length
-                        and length.isdecimal()
-                        and int(length) > max_bytes
-                    ):
-                        raise DownloadError(
-                            url, status_text="Response exceeds maximum size"
-                        )
+                    if length and length.isdecimal() and int(length) > max_bytes:
+                        raise DownloadError(url, status_text="Response exceeds maximum size")
                     data = bytearray()
                     async for chunk in resp.aiter_bytes():
                         if len(data) + len(chunk) > max_bytes:
-                            raise DownloadError(
-                                url, status_text="Response exceeds maximum size"
-                            )
+                            raise DownloadError(url, status_text="Response exceeds maximum size")
                         data.extend(chunk)
                     content_type = resp.headers.get("content-type")
                     if content_type:

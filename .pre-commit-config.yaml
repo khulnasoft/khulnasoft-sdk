@@ -1,3 +1,4 @@
+# Requires 'uv' and 'poe' to be installed and available in the environment for local hooks.
 repos:
   - repo: local
     hooks:

@@ -110,11 +110,7 @@ async def _messages_to_prompt(
     for msg in history_utils.repair(messages):
         match msg.role:
             case "system":
-                text = "".join(
-                    p.text
-                    for p in msg.parts
-                    if isinstance(p, types.messages.TextPart)
-                )
+                text = "".join(p.text for p in msg.parts if isinstance(p, types.messages.TextPart))
                 result.append({"role": "system", "content": text})
 
             case "user":
@@ -130,9 +126,7 @@ async def _messages_to_prompt(
                 assistant_content: list[dict[str, Any]] = []
                 for part in msg.parts:
                     match part:
-                        case types.messages.ReasoningPart(
-                            text=text, provider_metadata=pm
-                        ):
+                        case types.messages.ReasoningPart(text=text, provider_metadata=pm):
                             reasoning_entry: dict[str, Any] = {
                                 "type": "reasoning",
                                 "text": text,
@@ -147,13 +141,9 @@ async def _messages_to_prompt(
                                 reasoning_entry["providerOptions"] = pm
                             assistant_content.append(reasoning_entry)
                         case types.messages.TextPart(text=text):
-                            assistant_content.append(
-                                {"type": "text", "text": text}
-                            )
+                            assistant_content.append({"type": "text", "text": text})
                         case types.messages.ToolCallPart() as tp:
-                            tool_input: Any = (
-                                json.loads(tp.tool_args) if tp.tool_args else {}
-                            )
+                            tool_input: Any = json.loads(tp.tool_args) if tp.tool_args else {}
                             assistant_content.append(
                                 {
                                     "type": "tool-call",
@@ -163,11 +153,7 @@ async def _messages_to_prompt(
                                 }
                             )
                         case types.messages.BuiltinToolCallPart() as btp:
-                            btp_input: Any = (
-                                json.loads(btp.tool_args)
-                                if btp.tool_args
-                                else {}
-                            )
+                            btp_input: Any = json.loads(btp.tool_args) if btp.tool_args else {}
                             assistant_content.append(
                                 {
                                     "type": "tool-call",
@@ -190,9 +176,7 @@ async def _messages_to_prompt(
                                     "providerExecuted": True,
                                 }
                             )
-                result.append(
-                    {"role": "assistant", "content": assistant_content}
-                )
+                result.append({"role": "assistant", "content": assistant_content})
 
             case "tool":
                 tool_results: list[dict[str, Any]] = []
@@ -313,11 +297,7 @@ def _parse_stream_part(
         case "reasoning-start":
             # Metadata on -start is gateway routing info (generationId),
             # not the provider's reasoning metadata; don't replay it.
-            return [
-                types.events.ReasoningStart(
-                    block_id=data.get("id", "reasoning")
-                )
-            ]
+            return [types.events.ReasoningStart(block_id=data.get("id", "reasoning"))]
 
         case "reasoning-delta":
             return [
@@ -390,18 +370,14 @@ def _parse_stream_part(
             ]
 
         case "tool-call":
-            return _shared.expand_tool_call(
-                data, streamed_tool_ids, provider_executed_ids
-            )
+            return _shared.expand_tool_call(data, streamed_tool_ids, provider_executed_ids)
 
         case "tool-result":
             tcid = data.get("toolCallId", "")
             tool_name = data.get("toolName", "")
             output = data.get("output") or data.get("result")
             is_error = bool(data.get("isError"))
-            if _shared.is_provider_executed(data) or (
-                tcid in provider_executed_ids
-            ):
+            if _shared.is_provider_executed(data) or (tcid in provider_executed_ids):
                 provider_executed_ids.add(tcid)
                 return [
                     types.events.BuiltinToolResult(
@@ -420,9 +396,7 @@ def _parse_stream_part(
             return [
                 types.events.FileEvent(
                     block_id=data.get("id", ""),
-                    media_type=data.get(
-                        "mediaType", "application/octet-stream"
-                    ),
+                    media_type=data.get("mediaType", "application/octet-stream"),
                     data=data.get("data", ""),
                 )
             ]
@@ -444,9 +418,7 @@ def _parse_stream_part(
         case "finish":
             usage_data = data.get("usage")
             usage = _shared.parse_usage(usage_data) if usage_data else None
-            finish_reason, finish_metadata = _shared.parse_finish_reason(
-                data.get("finishReason")
-            )
+            finish_reason, finish_metadata = _shared.parse_finish_reason(data.get("finishReason"))
             return [
                 types.events.StreamEnd(
                     usage=usage,

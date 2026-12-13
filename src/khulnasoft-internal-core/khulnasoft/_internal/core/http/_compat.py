@@ -3,11 +3,9 @@
 from __future__ import annotations
 
 import sys
-from typing import Any, Protocol, TypeVar, cast
+from typing import Any, Protocol, cast
 
 import httpx2
-
-_ExceptionT = TypeVar("_ExceptionT", bound=BaseException)
 
 
 class _LegacyHttpxModule(Protocol):
@@ -35,14 +33,16 @@ def is_async_http_client(value: object) -> bool:
     return module is not None and isinstance(value, module.AsyncClient)
 
 
-def _exception_types(primary: type[_ExceptionT], legacy_name: str) -> tuple[type[_ExceptionT], ...]:
+def _exception_types[ExceptionT: BaseException](
+    primary: type[ExceptionT], legacy_name: str
+) -> tuple[type[ExceptionT], ...]:
     module = _loaded_legacy_httpx()
     if module is None:
         return (primary,)
     legacy = getattr(module, legacy_name, None)
     if not isinstance(legacy, type) or not issubclass(legacy, BaseException):
         return (primary,)
-    return (primary, cast(type[_ExceptionT], legacy))
+    return (primary, cast(type[ExceptionT], legacy))
 
 
 def transport_errors() -> tuple[type[httpx2.TransportError], ...]:

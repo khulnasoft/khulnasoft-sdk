@@ -19,7 +19,7 @@ from .types import (
 T = TypeVar("T")
 
 
-def send(
+def send[T](
     topic: str | SanitizedName | Topic[T],
     payload: T,
     *,
@@ -76,7 +76,7 @@ def accept_and_handle(
 
 
 @overload
-def poll(
+def poll[T](
     topic: Topic[T],
     consumer_group: str | SanitizedName,
     *,

@@ -45,14 +45,8 @@ class Usage(pydantic.BaseModel):
         return Usage(
             input_tokens=self.input_tokens + other.input_tokens,
             output_tokens=self.output_tokens + other.output_tokens,
-            reasoning_tokens=_add_optional(
-                self.reasoning_tokens, other.reasoning_tokens
-            ),
-            cache_read_tokens=_add_optional(
-                self.cache_read_tokens, other.cache_read_tokens
-            ),
-            cache_write_tokens=_add_optional(
-                self.cache_write_tokens, other.cache_write_tokens
-            ),
+            reasoning_tokens=_add_optional(self.reasoning_tokens, other.reasoning_tokens),
+            cache_read_tokens=_add_optional(self.cache_read_tokens, other.cache_read_tokens),
+            cache_write_tokens=_add_optional(self.cache_write_tokens, other.cache_write_tokens),
             # Don't merge raw — it's per-call and provider-specific.
         )

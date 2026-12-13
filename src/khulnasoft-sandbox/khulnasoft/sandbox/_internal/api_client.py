@@ -337,6 +337,7 @@ class _SandboxRoutePayload(_ApiModel):
 class _SandboxMountPayload(_ApiModel):
     drive: str
     mode: Literal["snapshot", "read-write"] = "read-write"
+    snapshot: str | None = None
 
 
 class _CommandPayload(_ApiModel):
@@ -826,7 +827,7 @@ def _sandbox_state(
             None
             if payload.mounts is None
             else {
-                path: SandboxMount(drive=mount.drive, mode=mount.mode)
+                path: SandboxMount(drive=mount.drive, mode=mount.mode, snapshot=mount.snapshot)
                 for path, mount in payload.mounts.items()
             }
         ),
@@ -884,7 +885,9 @@ def _drop_none(data: Mapping[str, JSONValue | None]) -> JSONObject:
     return {key: value for key, value in data.items() if value is not None}
 
 
-def _validate_response(model: type[ResponseModelT], data: JSONObject) -> ResponseModelT:
+def _validate_response[ResponseModelT: BaseModel](
+    model: type[ResponseModelT], data: JSONObject
+) -> ResponseModelT:
     try:
         return model.model_validate(data)
     except ValidationError as exc:

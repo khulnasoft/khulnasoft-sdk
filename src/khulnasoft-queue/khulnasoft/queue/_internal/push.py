@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from typing import Generic, TypeGuard, TypeVar, cast
+from typing import TypeGuard, TypeVar, cast
 
 import json
 from collections.abc import AsyncIterable, AsyncIterator
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from .asynctools import iter_bytes_async
 from .config import validate_region
@@ -44,7 +44,6 @@ from .types import (
     Message,
     MessageMetadata,
     RawHeaders,
-    ReceiptHandle,
     Transport,
 )
 
@@ -52,12 +51,12 @@ T = TypeVar("T")
 
 
 @dataclass(frozen=True, kw_only=True)
-class ParsedPushDelivery(Generic[T]):
+class ParsedPushDelivery[T]:
     metadata: MessageMetadata
     message: Message[T] | None
 
 
-async def parse_push_delivery(
+async def parse_push_delivery[T](
     raw_body: PushDeliveryBody,
     headers: RawHeaders | None = None,
     *,
@@ -131,7 +130,7 @@ def _parse_push_delivery_metadata(headers: Headers) -> MessageMetadata:
         return MessageMetadata(
             message_id=message_id,
             delivery_count=1,
-            created_at=datetime.now(timezone.utc),
+            created_at=datetime.now(UTC),
             topic=topic,
             consumer_group=SanitizedName(consumer_group),
             receipt_handle=None,
@@ -159,7 +158,7 @@ def _parse_push_delivery_metadata(headers: Headers) -> MessageMetadata:
         ),
         topic=topic,
         consumer_group=SanitizedName(consumer_group),
-        receipt_handle=ReceiptHandle(receipt_handle),
+        receipt_handle=str(receipt_handle),
         content_type=content_type,
         region=region,
         visibility_deadline=parse_optional_datetime(
@@ -188,7 +187,7 @@ def parse_push_delivery_metadata(headers: RawHeaders) -> MessageMetadata:
     return _parse_push_delivery_metadata(headers_from_raw(headers))
 
 
-async def _deserialize_push_delivery(
+async def _deserialize_push_delivery[T](
     payload: PushDeliveryBody,
     content_type: str,
     transport: Transport[T] | None,

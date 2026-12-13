@@ -6,7 +6,7 @@ import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import partial
 
 import anyio
@@ -50,8 +50,8 @@ T = TypeVar("T")
 
 CREATED_AT = "2026-01-01T00:00:00Z"
 EXPIRES_AT = "2026-01-02T00:00:00Z"
-CREATED_AT_DT = datetime(2026, 1, 1, tzinfo=timezone.utc)
-EXPIRES_AT_DT = datetime(2026, 1, 2, tzinfo=timezone.utc)
+CREATED_AT_DT = datetime(2026, 1, 1, tzinfo=UTC)
+EXPIRES_AT_DT = datetime(2026, 1, 2, tzinfo=UTC)
 
 
 @dataclass(frozen=True)
@@ -81,7 +81,7 @@ def queue_streams_anyio_module() -> Any:
     return queue_streams.anyio
 
 
-def sync_delivery(
+def sync_delivery[T](
     server: EmbeddedQueueDevServer,
     payload: T,
     *,
@@ -100,7 +100,7 @@ def sync_delivery(
     return EmbeddedDelivery(sync_client, delivery.body, delivery.headers)
 
 
-async def async_delivery(
+async def async_delivery[T](
     server: EmbeddedQueueDevServer,
     payload: T,
     *,
@@ -183,11 +183,11 @@ async def collect_async_stream(payload: AsyncStreamPayload) -> bytes:
     return bytes(chunks)
 
 
-async def collect_messages(stream: AsyncIterator[Delivery[T]]) -> list[Message[T]]:
+async def collect_messages[T](stream: AsyncIterator[Delivery[T]]) -> list[Message[T]]:
     return [delivery.accept() async for delivery in stream]
 
 
-def payloads(messages: list[Message[T]]) -> list[T]:
+def payloads[T](messages: list[Message[T]]) -> list[T]:
     return [message.payload for message in messages]
 
 
@@ -274,7 +274,7 @@ def callback_subscribe(
     return subscribe(consumer_group="tests", **kwargs)
 
 
-def sync_push_message(
+def sync_push_message[T](
     server: EmbeddedQueueDevServer,
     client: SyncQueueClient,
     message: T,

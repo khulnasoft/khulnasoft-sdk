@@ -142,7 +142,7 @@ src/khulnasoft-queue/khulnasoft/queue/
 
 ## Requirements
 
-Python 3.10 or later. Dependencies:
+Python 3.12 or later. Dependencies:
 - `anyio`
 - `httpx2[http2]`
 - `python-multipart`
@@ -172,7 +172,7 @@ Live tests (marked `live`) require KhulnaSoft Queue credentials and are
 excluded by default:
 
 ```bash
-uv run --python 3.10 -m pytest src/khulnasoft-queue/tests -m 'not live'
+uv run --python 3.12 -m pytest src/khulnasoft-queue/tests -m 'not live'
 ```
 
 ## Related

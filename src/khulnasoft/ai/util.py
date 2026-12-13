@@ -194,9 +194,9 @@ class TaskGroup(asyncio.TaskGroup):
             raise
 
 
-_LOOP_CLOSING_MAP: weakref.WeakKeyDictionary[
-    asyncio.AbstractEventLoop, asyncio.Task[None]
-] = weakref.WeakKeyDictionary()
+_LOOP_CLOSING_MAP: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Task[None]] = (
+    weakref.WeakKeyDictionary()
+)
 
 
 def get_loop_closing_checker() -> Callable[[], bool]:
@@ -216,9 +216,7 @@ def get_loop_closing_checker() -> Callable[[], bool]:
     loop = asyncio.get_running_loop()
     assert loop
     if not (t := _LOOP_CLOSING_MAP.get(loop)):
-        t = _LOOP_CLOSING_MAP[loop] = asyncio.create_task(
-            forever(), name="closing-dummy"
-        )
+        t = _LOOP_CLOSING_MAP[loop] = asyncio.create_task(forever(), name="closing-dummy")
         # The task references the loop, so drop the entry ourselves.
         t.add_done_callback(lambda _: _LOOP_CLOSING_MAP.pop(loop, None))
     # Basically the idea here is that the only way this dummy future
@@ -389,9 +387,7 @@ async def decouple[T](
             await task
 
 
-class AsyncContextManagerGenerator[YieldT, SendT](
-    AsyncGenerator[YieldT, SendT]
-):
+class AsyncContextManagerGenerator[YieldT, SendT](AsyncGenerator[YieldT, SendT]):
     def __init__(self, iter: AsyncGenerator[YieldT, SendT]) -> None:
         self._iter = iter
 
@@ -429,9 +425,7 @@ def merge[T](
     restart: bool = True,
     priority: bool = False,
 ) -> AsyncContextManagerGenerator[T, None]:
-    return AsyncContextManagerGenerator(
-        _merge(*aiterables, restart=restart, priority=priority)
-    )
+    return AsyncContextManagerGenerator(_merge(*aiterables, restart=restart, priority=priority))
 
 
 async def _merge[T](
@@ -529,11 +523,7 @@ async def _merge[T](
                 # they've had a chance to trigger things, and we do it
                 # after *all* tasks have been handled, so that if a
                 # task *just* finished, we still restart it.
-                for idx, (ok, otask) in enumerate(
-                    zip(restartable, tasks, strict=True)
-                ):
+                for idx, (ok, otask) in enumerate(zip(restartable, tasks, strict=True)):
                     if ok and otask is None and idx not in fired:
-                        niter = aiters[idx] = decouple(
-                            aiterables[idx], buffer=0
-                        )
+                        niter = aiters[idx] = decouple(aiterables[idx], buffer=0)
                         tasks[idx] = tg.create_task(anext(niter, _EMPTY))

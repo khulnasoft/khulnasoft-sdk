@@ -8,11 +8,14 @@ khulnasoft-cache
 khulnasoft-celery
 khulnasoft-connect
 khulnasoft-django-tasks
+khulnasoft-drives
 khulnasoft-dramatiq
 khulnasoft-headers
 khulnasoft-internal-core
 khulnasoft-internal-telemetry
 khulnasoft-oidc
+khulnasoft-proxy
 khulnasoft-queue
 khulnasoft-sandbox
+khulnasoft-schedules
 khulnasoft-workflow

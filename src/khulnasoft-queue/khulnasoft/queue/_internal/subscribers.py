@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Literal, ParamSpec, Protocol, TypeAlias, TypeVar, cast, overload
+from typing import Any, Literal, ParamSpec, Protocol, TypeVar, cast, overload
 
 import inspect
 import logging
@@ -57,9 +57,9 @@ from .types import (
     duration_to_seconds,
 )
 
-_Subscriber: TypeAlias = Callable[..., Any | Awaitable[Any]]
-_SubscriberRef: TypeAlias = weakref.ReferenceType[_Subscriber]
-_SubscriptionTopic: TypeAlias = "str | SanitizedName | Topic[Any] | TopicPattern[Any]"
+_Subscriber = Callable[..., Any | Awaitable[Any]]
+_SubscriberRef = weakref.ReferenceType[_Subscriber]
+_SubscriptionTopic = str | SanitizedName | Topic[Any] | TopicPattern[Any]
 """Anything ``subscribe()`` accepts: one topic, or a pattern matching several."""
 P = ParamSpec("P")
 R = TypeVar("R")
@@ -112,7 +112,7 @@ class _TypedTopicSubscriberDecorator(Protocol[T]):
     ) -> QueueSubscriber[[Message[T]], R]: ...
 
 
-InvocationMode: TypeAlias = Literal["payload", "message"]
+InvocationMode = Literal["payload", "message"]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -740,7 +740,7 @@ def _validate_subscription_is_unambiguous(
         )
 
 
-def _register_subscription(
+def _register_subscription[**P, R](
     func: Callable[P, R],
     *,
     consumer_group: str | SanitizedName | None = None,
@@ -801,11 +801,11 @@ def _register_subscription(
 
 
 @overload
-def subscribe(func: Callable[P, R], /, *, topic: str) -> QueueSubscriber[P, R]: ...
+def subscribe[**P, R](func: Callable[P, R], /, *, topic: str) -> QueueSubscriber[P, R]: ...
 
 
 @overload
-def subscribe(
+def subscribe[**P, R](
     func: Callable[P, R],
     /,
     *,
@@ -814,7 +814,7 @@ def subscribe(
 
 
 @overload
-def subscribe(
+def subscribe[T, R](
     func: Callable[[T], R],
     /,
     *,
@@ -823,7 +823,7 @@ def subscribe(
 
 
 @overload
-def subscribe(
+def subscribe[T, R](
     func: Callable[[Message[T]], R],
     /,
     *,
@@ -856,7 +856,7 @@ def subscribe(
 
 
 @overload
-def subscribe(
+def subscribe[T](
     *,
     topic: Topic[T] | TopicPattern[T],
     consumer_group: str | SanitizedName | None = None,
@@ -896,7 +896,7 @@ def subscribe(
 
 
 @overload
-def subscribe(
+def subscribe[T](
     func: None,
     /,
     *,

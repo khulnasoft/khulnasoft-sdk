@@ -223,7 +223,7 @@ async def _events(world: local_mod.LocalWorld, run_id: str) -> list[w.Event]:
 E = TypeVar("E", bound=w.BaseEvent)
 
 
-def _of_type(events: list[w.Event], event_cls: type[E]) -> list[E]:
+def _of_type[E: w.BaseEvent](events: list[w.Event], event_cls: type[E]) -> list[E]:
     return [e for e in events if isinstance(e, event_cls)]
 
 

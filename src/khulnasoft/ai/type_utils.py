@@ -61,9 +61,7 @@ def resolve_type_alias(value: Any) -> Any:
     if isinstance(origin, typing.TypeAliasType):
         params = origin.__type_params__
         args = typing.get_args(value)
-        return replace_typevars(
-            origin.__value__, dict(zip(params, args, strict=False))
-        )
+        return replace_typevars(origin.__value__, dict(zip(params, args, strict=False)))
 
     return value
 
@@ -107,9 +105,7 @@ def _generic_base_args(
                 param: replace_typevars(arg, bindings)
                 for param, arg in zip(parent_params, parent_args, strict=False)
             }
-            result = _generic_base_args(
-                parent_origin, base, {**bindings, **parent_bindings}
-            )
+            result = _generic_base_args(parent_origin, base, {**bindings, **parent_bindings})
             if result is not None:
                 return result
 

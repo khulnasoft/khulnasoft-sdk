@@ -7,7 +7,7 @@ name = "khulnasoft-internal-telemetry"
 dynamic = ["version", "dependencies"]
 description = "Internal telemetry helpers for Khulnasoft Python packages"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE", "LICENSE.*"]
 

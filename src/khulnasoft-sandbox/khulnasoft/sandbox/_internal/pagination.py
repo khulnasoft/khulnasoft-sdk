@@ -1,7 +1,7 @@
 """Pagination helpers for Sandbox APIs."""
 
 from dataclasses import dataclass
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 from khulnasoft._internal.core.polyfills import Self
 
@@ -15,25 +15,25 @@ PageItemT = TypeVar("PageItemT")
 
 
 @dataclass(frozen=True, slots=True)
-class QuerySandboxesPage(Generic[PageItemT]):
+class QuerySandboxesPage[PageItemT]:
     sandboxes: list[PageItemT]
     next_cursor: str | None
 
 
 @dataclass(frozen=True, slots=True)
-class QuerySessionsPage(Generic[PageItemT]):
+class QuerySessionsPage[PageItemT]:
     sessions: list[PageItemT]
     next_cursor: str | None
 
 
 @dataclass(frozen=True, slots=True)
-class QuerySnapshotsPage(Generic[PageItemT]):
+class QuerySnapshotsPage[PageItemT]:
     snapshots: list[PageItemT]
     next_cursor: str | None
 
 
 @dataclass(frozen=True, slots=True)
-class QueryDrivesPage(Generic[PageItemT]):
+class QueryDrivesPage[PageItemT]:
     drives: list[PageItemT]
     next_cursor: str | None
 

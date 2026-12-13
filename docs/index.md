@@ -11,12 +11,15 @@ This documentation covers all packages in the KhulnaSoft Python SDK monorepo.
 | [`khulnasoft-blob`](blob/) | `khulnasoft-blob` | Async and sync object operations for Blob storage |
 | [`khulnasoft-cache`](cache/) | `khulnasoft-cache` | Runtime cache helpers with tag-based invalidation |
 | [`khulnasoft-connect`](connect/) | `khulnasoft-connect` | Credential broker SDK for third-party APIs |
+| [`khulnasoft-drives`](drives/) | `khulnasoft-drives` | Drives SDK — persistent filesystems for sandboxes |
 | [`khulnasoft-headers`](headers/) | `khulnasoft-headers` | Request header helpers (IP, geolocation) |
 | [`khulnasoft-internal-core`](internal-core/) | `khulnasoft-internal-core` | Shared internal runtime (HTTP, session, errors) |
 | [`khulnasoft-internal-telemetry`](internal-telemetry/) | `khulnasoft-internal-telemetry` | Internal telemetry helpers |
 | [`khulnasoft-oidc`](oidc/) | `khulnasoft-oidc` | OIDC helpers (token retrieval, decode, verify) |
+| [`khulnasoft-proxy`](proxy/) | `khulnasoft-proxy` | ASGI proxy router for middleware-style routing |
 | [`khulnasoft-queue`](queue/) | `khulnasoft-queue` | Queue client — send, subscribe, poll messages |
 | [`khulnasoft-sandbox`](sandbox/) | `khulnasoft-sandbox` | Sandbox SDK — create and manage sandboxes |
+| [`khulnasoft-schedules`](schedules/) | `khulnasoft-schedules` | Schedules SDK — cron and one-off scheduled dispatch |
 | [`khulnasoft-workflow`](workflow/) | `khulnasoft-workflow` | Workflows SDK — workflow registration and execution |
 
 ## Installation
@@ -33,7 +36,7 @@ pip install khulnasoft-ai khulnasoft-blob khulnasoft-cache
 
 ## Requirements
 
-Python 3.10 or later (Python 3.12+ for `khulnasoft.ai` due to PEP 695 syntax).
+Python 3.12 or later (Python 3.12+ for `khulnasoft.ai` due to PEP 695 syntax).
 
 ## Development
 

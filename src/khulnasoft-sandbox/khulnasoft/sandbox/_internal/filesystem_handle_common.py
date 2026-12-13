@@ -4,7 +4,7 @@ import codecs
 import io
 import os
 from enum import Enum, auto
-from typing import Any, Literal, TypeAlias
+from typing import Any, Literal
 
 from khulnasoft.sandbox._internal.errors import SandboxUploadSizeMismatchError
 from khulnasoft.sandbox._internal.runtime_common import (
@@ -14,7 +14,7 @@ from khulnasoft.sandbox._internal.runtime_common import (
     _validate_transfer_size,
 )
 
-OpenMode: TypeAlias = Literal["r", "rb", "w", "wb"]
+OpenMode = Literal["r", "rb", "w", "wb"]
 
 
 class _HandleState(Enum):

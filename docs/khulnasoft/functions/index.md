@@ -58,4 +58,4 @@ src/khulnasoft/functions/
 
 ## Requirements
 
-Python 3.10 or later. Depends on `khulnasoft.cache`, `khulnasoft.env`, `khulnasoft.headers`.
+Python 3.12 or later. Depends on `khulnasoft.cache`, `khulnasoft.env`, `khulnasoft.headers`.

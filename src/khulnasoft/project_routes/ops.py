@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Coroutine, Mapping, Sequence
 from datetime import timedelta
-from typing import Any, TypeVar
+from typing import Any
 
 from khulnasoft._internal.core.http import DEFAULT_API_BASE_URL
 from khulnasoft._internal.core.iter_coroutine import iter_coroutine
@@ -29,8 +29,6 @@ from khulnasoft.project_routes.types import (
     StagedRouteInput,
     VersionAction,
 )
-
-_T = TypeVar("_T")
 
 
 def _route_input(route: RouteSpec) -> RouteInput:
@@ -107,13 +105,13 @@ def _generate_body(
     return body
 
 
-def _run_sync(
-    operation: Callable[[SyncProjectRoutesOpsClient], Coroutine[None, None, _T]],
+def _run_sync[T](
+    operation: Callable[[SyncProjectRoutesOpsClient], Coroutine[None, None, T]],
     *,
     token: str | None,
     base_url: str,
     timeout: float,
-) -> _T:
+) -> T:
     with SyncProjectRoutesOpsClient(
         token=token,
         base_url=base_url,

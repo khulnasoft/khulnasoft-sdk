@@ -90,7 +90,7 @@ verification via JWKS with issuer pinning.
 
 ## Requirements
 
-Python 3.10 or later. Dependencies:
+Python 3.12 or later. Dependencies:
 - `anyio`
 - `httpx2`
 - `khulnasoft-headers`

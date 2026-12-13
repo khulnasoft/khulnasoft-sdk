@@ -7,11 +7,11 @@ from collections.abc import AsyncIterator, Awaitable, Coroutine, Iterable, Itera
 T = TypeVar("T")
 
 
-def _is_coroutine(value: Awaitable[T]) -> TypeGuard[Coroutine[Any, Any, T]]:
+def _is_coroutine[T](value: Awaitable[T]) -> TypeGuard[Coroutine[Any, Any, T]]:
     return isinstance(value, Coroutine)
 
 
-def iter_coroutine(coro: Coroutine[Any, Any, T]) -> T:
+def iter_coroutine[T](coro: Coroutine[Any, Any, T]) -> T:
     """Execute a non-suspending coroutine synchronously."""
     try:
         coro.send(None)
@@ -23,7 +23,7 @@ def iter_coroutine(coro: Coroutine[Any, Any, T]) -> T:
         coro.close()
 
 
-def iter_async_iterator(iterator: AsyncIterator[T]) -> Iterator[T]:
+def iter_async_iterator[T](iterator: AsyncIterator[T]) -> Iterator[T]:
     """Iterate over a non-suspending async iterator synchronously."""
     while True:
         try:

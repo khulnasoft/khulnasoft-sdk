@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Generic, TypeVar, cast, overload
+from typing import Any, TypeVar, cast, overload
 
 import warnings
 from collections.abc import (
@@ -11,7 +11,7 @@ from collections.abc import (
 )
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import TracebackType
 from urllib.parse import quote
 
@@ -189,7 +189,7 @@ class BaseQueueClient:
         headers = {
             HEADER_AUTHORIZATION: f"Bearer {token}",
             HEADER_USER_AGENT: USER_AGENT,
-            VQS_HEADER_CLIENT_TS: datetime.now(timezone.utc).isoformat(),
+            VQS_HEADER_CLIENT_TS: datetime.now(UTC).isoformat(),
         }
         if content_type is not None:
             headers[HEADER_CONTENT_TYPE] = content_type
@@ -272,7 +272,7 @@ class BaseQueueClient:
         data = response.json()
         if not isinstance(data, dict) or "messageId" not in data:
             raise RuntimeError("Queue API returned an unexpected response: missing 'messageId'")
-        return MessageID(str(data["messageId"]))
+        return str(data["messageId"])
 
     async def _receive(
         self,
@@ -529,7 +529,7 @@ class BaseQueueClient:
         )
 
 
-class Delivery(Generic[T]):
+class Delivery[T]:
     """Lifecycle wrapper returned by poll mode.
 
     Entering a delivery starts automatic lease renewal and returns the message.

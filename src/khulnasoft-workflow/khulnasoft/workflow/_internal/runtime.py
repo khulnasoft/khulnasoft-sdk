@@ -12,7 +12,6 @@ import logging
 import math
 import os
 import random
-import sys
 import traceback
 from collections import deque
 from collections.abc import (
@@ -23,7 +22,7 @@ from collections.abc import (
     Sequence,
 )
 from datetime import datetime
-from typing import Any, Generic, ParamSpec, TypeVar, overload
+from typing import Any, ParamSpec, TypeVar, overload
 from urllib.parse import parse_qsl, urlsplit
 
 import anyio
@@ -117,7 +116,7 @@ class BaseSuspension(abc.ABC):
 
 
 @dataclasses.dataclass(kw_only=True)
-class FutureSuspension(BaseSuspension, Generic[T]):
+class FutureSuspension[T](BaseSuspension):
     future: asyncio.Future[T] = dataclasses.field(default_factory=asyncio.Future)
 
     def fail(self, exc: Exception) -> None:
@@ -126,7 +125,7 @@ class FutureSuspension(BaseSuspension, Generic[T]):
 
 
 @dataclasses.dataclass(kw_only=True)
-class Suspension(FutureSuspension[T], Generic[T]):
+class Suspension[T](FutureSuspension[T]):
     step: core.Step[Any, T]
     input: bytes
 
@@ -193,7 +192,7 @@ class Attributes(FutureSuspension[None]):
 
 
 @dataclasses.dataclass(kw_only=True)
-class Hook(BaseSuspension, Generic[T]):
+class Hook[T](BaseSuspension):
     token: str
     disposed: bool = False
     has_dispose_event: bool = False
@@ -627,7 +626,7 @@ def get_writable(
 
 
 @overload
-def get_writable(
+def get_writable[T](
     *,
     type: type[T],
     namespace: str | None = None,
@@ -719,60 +718,16 @@ def open_writable(run_id: str | None, name: str) -> streams.WorkflowWritable[Any
     return state.writer_for(run_id or state.run_id, name)
 
 
-if sys.version_info >= (3, 11):
-
-    def _run_in_loop(
-        coro: Coroutine[Any, Any, T],
-        *,
-        loop_factory: Callable[[], asyncio.AbstractEventLoop],
-    ) -> T:
-        with asyncio.Runner(loop_factory=loop_factory) as runner:
-            return runner.run(coro)
-
-else:
-
-    def _cancel_all_tasks(loop: asyncio.AbstractEventLoop) -> None:
-        tasks = asyncio.all_tasks(loop)
-        if not tasks:
-            return
-
-        for task in tasks:
-            task.cancel()
-
-        loop.run_until_complete(asyncio.gather(*tasks, return_exceptions=True))
-
-        for task in tasks:
-            if task.cancelled():
-                continue
-            exception = task.exception()
-            if exception is not None:
-                loop.call_exception_handler(
-                    {
-                        "message": "unhandled exception during workflow loop shutdown",
-                        "exception": exception,
-                        "task": task,
-                    }
-                )
-
-    def _run_in_loop(
-        coro: Coroutine[Any, Any, T],
-        *,
-        loop_factory: Callable[[], asyncio.AbstractEventLoop],
-    ) -> T:
-        """Python 3.10 backport of the lifecycle used by ``asyncio.Runner``."""
-        loop = loop_factory()
-        try:
-            return loop.run_until_complete(coro)
-        finally:
-            try:
-                _cancel_all_tasks(loop)
-                loop.run_until_complete(loop.shutdown_asyncgens())
-                loop.run_until_complete(loop.shutdown_default_executor())
-            finally:
-                loop.close()
+def _run_in_loop[T](
+    coro: Coroutine[Any, Any, T],
+    *,
+    loop_factory: Callable[[], asyncio.AbstractEventLoop],
+) -> T:
+    with asyncio.Runner(loop_factory=loop_factory) as runner:
+        return runner.run(coro)
 
 
-def _run_isolated(
+def _run_isolated[T](
     coro: Coroutine[Any, Any, T],
     *,
     loop_factory: Callable[[], asyncio.AbstractEventLoop],
@@ -2032,7 +1987,7 @@ async def _retries_exhausted(
     return failure
 
 
-async def _run_cancellable_step(
+async def _run_cancellable_step[T](
     step: core.Step[Any, T],
     args: Sequence[Any],
     kwargs: dict[str, Any],

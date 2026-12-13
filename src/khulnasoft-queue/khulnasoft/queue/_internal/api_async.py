@@ -26,7 +26,7 @@ from .types import (
 T = TypeVar("T")
 
 
-async def send(
+async def send[T](
     topic: str | SanitizedName | Topic[T],
     payload: T,
     *,
@@ -111,7 +111,7 @@ async def accept_and_handle(
 
 
 @overload
-def poll(
+def poll[T](
     topic: Topic[T],
     consumer_group: str | SanitizedName,
     *,
@@ -140,7 +140,7 @@ def poll(
 ) -> AsyncIterator[Delivery[Any]]: ...
 
 
-def poll(
+def poll[T](
     topic: str | SanitizedName | Topic[T],
     consumer_group: str | SanitizedName,
     *,

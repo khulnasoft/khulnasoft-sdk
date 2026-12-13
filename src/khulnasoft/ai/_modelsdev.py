@@ -55,10 +55,7 @@ def provider_base_url(
     provider: modelsdotdev.Provider,
     model_provider_config: modelsdotdev.ModelProviderConfig | None = None,
 ) -> str | None:
-    if (
-        model_provider_config is not None
-        and model_provider_config.api is not None
-    ):
+    if model_provider_config is not None and model_provider_config.api is not None:
         return model_provider_config.api
     return provider.api
 
@@ -79,17 +76,12 @@ def provider_npm(
     provider: modelsdotdev.Provider,
     model_provider_config: modelsdotdev.ModelProviderConfig | None = None,
 ) -> str:
-    if (
-        model_provider_config is not None
-        and model_provider_config.npm is not None
-    ):
+    if model_provider_config is not None and model_provider_config.npm is not None:
         return model_provider_config.npm
     return provider.npm
 
 
-def _provider_envs(
-    provider: modelsdotdev.Provider, api: str | None
-) -> tuple[str, ...]:
+def _provider_envs(provider: modelsdotdev.Provider, api: str | None) -> tuple[str, ...]:
     envs = list(provider.env)
     for env in _ENV_REFERENCE_RE.findall(api or ""):
         if env not in envs:

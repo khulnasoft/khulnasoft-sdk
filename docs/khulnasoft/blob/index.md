@@ -144,7 +144,7 @@ src/khulnasoft/blob/
 
 ## Requirements
 
-Python 3.10 or later.
+Python 3.12 or later.
 
 ## Related
 

@@ -7,7 +7,7 @@ name = "khulnasoft-celery"
 dynamic = ["version", "dependencies"]
 description = "Celery integration for Khulnasoft Queue and Runtime Cache"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE", "LICENSE.*"]
 

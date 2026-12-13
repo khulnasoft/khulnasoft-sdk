@@ -1,7 +1,7 @@
 [project]
 name = "khulnasoft-dramatiq-example-chunks"
 version = "0.1.0"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "dramatiq>=2.2,<3",
     "fastapi",

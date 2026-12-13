@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import Enum, auto
 from pathlib import PurePosixPath
-from typing import Any, Generic, Literal, TypeAlias, TypeVar
+from typing import Any, Literal, TypeVar
 
 from khulnasoft._internal.core.byte_stream import ReadableByteStream
 from khulnasoft.sandbox._internal.errors import SandboxResponseError
@@ -39,15 +39,15 @@ _SourceT = TypeVar("_SourceT")
 
 
 @dataclass(frozen=True, slots=True)
-class _UploadFileEntry(Generic[_SourceT]):
+class _UploadFileEntry[SourceT]:
     path: str
     size: int
-    source: _SourceT
+    source: SourceT
     mode: int | None = None
     archive_path: str | None = None
 
 
-_StreamUploadFileEntry: TypeAlias = _UploadFileEntry[ReadableByteStream]
+_StreamUploadFileEntry = _UploadFileEntry[ReadableByteStream]
 
 
 class _FilesystemBatchState(Enum):
@@ -455,7 +455,7 @@ class RuntimeSessionHandleBase:
         return _resolve_write_files_cwd(cwd, default=self.cwd or "/khulnasoft/sandbox")
 
 
-class SandboxHandleBase(Generic[RuntimeSessionHandleT]):
+class SandboxHandleBase[RuntimeSessionHandleT: "RuntimeSessionHandleBase"]:
     __slots__ = (
         "_payload",
         "_current_session",

@@ -6,7 +6,7 @@ import functools
 import logging
 from collections.abc import AsyncGenerator, Callable
 from dataclasses import dataclass
-from typing import Any, Generic, Literal, ParamSpec, TypeVar, cast, overload
+from typing import Any, Literal, ParamSpec, TypeVar, cast, overload
 
 from . import (
     core,
@@ -34,7 +34,7 @@ class ReturnValueResult:
     error_code: str | None = None
 
 
-class Run(Generic[T]):
+class Run[T]:
     def __init__(
         self,
         run_id: str,
@@ -178,7 +178,7 @@ def get_run(run_id: str) -> Run[Any]: ...
 
 
 @overload
-def get_run(run_id: str, *, type: type[T]) -> Run[T]: ...
+def get_run[T](run_id: str, *, type: type[T]) -> Run[T]: ...
 
 
 @overload
@@ -264,7 +264,7 @@ async def _failure(run: w.WorkflowRun, *, world: w.World) -> Exception:
         return RuntimeError(f"cannot read {what}: {error}")
 
 
-async def start(wf: core.Workflow[P, T], *args: P.args, **kwargs: P.kwargs) -> Run[T]:
+async def start[**P, T](wf: core.Workflow[P, T], *args: P.args, **kwargs: P.kwargs) -> Run[T]:
     # Bound before anything is written, so an arity mistake raises here instead
     # of leaving a run behind that fails when its body is invoked.
     bound_args, bound_kwargs = wf.bind_arguments(args, kwargs)

@@ -76,7 +76,7 @@ markers = [
 
 [tool.tox]
 requires = ["tox>=4", "tox-uv-bare"]
-env_list = ["py310", "py311", "py312", "py313", "py314"]
+env_list = ["py312", "py313", "py314"]
 
 [tool.tox.env_run_base]
 runner = "uv-venv-lock-runner"
@@ -87,7 +87,7 @@ uv_sync_flags = ["--all-packages"]
 commands = [["./scripts/test.sh", { replace = "posargs", extend = true }]]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.12"
 plugins = ["pydantic.mypy"]
 cache_dir = "$MYPY_CONFIG_FILE_DIR/.mypy_cache/root"
 check_untyped_defs = true
@@ -112,7 +112,7 @@ mypy_path = [
 ]
 
 [tool.ty.environment]
-python-version = "3.10"
+python-version = "3.12"
 root = ["./src", "./integrations"]
 
 [tool.ty.src]
@@ -170,6 +170,9 @@ keep-runtime-typing = false
 "src/khulnasoft-oidc/khulnasoft/oidc/token.py" = ["BLE001"]
 "src/khulnasoft-oidc/khulnasoft/oidc/credentials.py" = ["BLE001"]
 "src/khulnasoft-connect/khulnasoft/connect/_internal/identity.py" = ["BLE001"]
+"src/khulnasoft/ai/agents/agent_tools.py" = ["BLE001"]
+"src/khulnasoft/ai/types/media.py" = ["BLE001"]
+"src/khulnasoft/ai/util.py" = ["BLE001"]
 
 [tool.poe]
 include = "scripts/poe/poe.toml"
@@ -213,6 +216,16 @@ args = [
 
 [tool.poe.tasks.fix-root]
 cmd = "scripts/poe/workspace_poe.py root-task fix-root"
+
+[tool.poe.tasks.format]
+cmd = "scripts/poe/workspace_poe.py workspace format --poe-verbose ${verbose:-false} ${scopes}"
+args = [
+  { name = "verbose", options = ["-v", "--verbose"], type = "boolean" },
+  { name = "scopes", positional = true, multiple = true },
+]
+
+[tool.poe.tasks.format-root]
+cmd = "scripts/poe/workspace_poe.py root-task format-root"
 
 [tool.poe.tasks.pre-commit]
 cmd = "scripts/poe/workspace_poe.py hook pre-commit"

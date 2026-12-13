@@ -19,9 +19,9 @@ from .. import client as gateway_client, errors, params as gateway_params
 
 
 def _detect_image_or_video(data: bytes | str) -> str | None:
-    return types.media.detect_image_media_type(
-        data
-    ) or types.media.detect_media_type(data, types.media.VIDEO_SIGNATURES)
+    return types.media.detect_image_media_type(data) or types.media.detect_media_type(
+        data, types.media.VIDEO_SIGNATURES
+    )
 
 
 def _file_input_to_wire(
@@ -95,10 +95,7 @@ _OPAQUE_ARG_KEYS: dict[str, frozenset[str]] = {
 
 def _camelize(value: Any) -> Any:
     if isinstance(value, dict):
-        return {
-            pydantic.alias_generators.to_camel(k): _camelize(v)
-            for k, v in value.items()
-        }
+        return {pydantic.alias_generators.to_camel(k): _camelize(v) for k, v in value.items()}
     if isinstance(value, list):
         return [_camelize(v) for v in value]
     return value
@@ -110,18 +107,14 @@ def tool_to_wire(tool: types.tools.Tool) -> dict[str, Any]:
         cfg = tool.tool_config
         tool_id = cfg.id if cfg is not None else None
         if tool_id is None:
-            raise TypeError(
-                f"provider tool {tool.name!r} has no tool_config id"
-            )
+            raise TypeError(f"provider tool {tool.name!r} has no tool_config id")
         opaque = _OPAQUE_ARG_KEYS.get(tool_id, frozenset())
         return {
             "type": "provider",
             "id": tool_id,
             "name": tool.name,
             "args": {
-                pydantic.alias_generators.to_camel(k): v
-                if k in opaque
-                else _camelize(v)
+                pydantic.alias_generators.to_camel(k): v if k in opaque else _camelize(v)
                 for k, v in (cfg.args if cfg is not None else {}).items()
             },
         }
@@ -152,9 +145,7 @@ def provider_from_model_id(model_id: str) -> str | None:
     return provider if sep else None
 
 
-def body_provider_options(
-    body: dict[str, Any], provider: str
-) -> dict[str, Any]:
+def body_provider_options(body: dict[str, Any], provider: str) -> dict[str, Any]:
     provider_options = body.setdefault("providerOptions", {})
     if not isinstance(provider_options, dict):
         raise TypeError("providerOptions must be a dict")
@@ -164,9 +155,7 @@ def body_provider_options(
     return options
 
 
-def merge_extra_body(
-    body: dict[str, Any], extra_body: Mapping[str, Any]
-) -> None:
+def merge_extra_body(body: dict[str, Any], extra_body: Mapping[str, Any]) -> None:
     extra = dict(extra_body)
     provider_options = extra.pop("providerOptions", None)
     body.update(extra)
@@ -200,9 +189,7 @@ def request_options(
     if value is None:
         return {}, None, None
     if not isinstance(value, models.InferenceRequestParams):
-        raise TypeError(
-            "ai-gateway stream params must be InferenceRequestParams"
-        )
+        raise TypeError("ai-gateway stream params must be InferenceRequestParams")
 
     body: dict[str, Any] = {}
     provider = provider_from_model_id(model_id)
@@ -222,26 +209,20 @@ def request_options(
         if routing.routing_target is not None:
             target = routing.routing_target
             gateway_target = (
-                target.gateway
-                if isinstance(target, models.RoutingTargetChain)
-                else target
+                target.gateway if isinstance(target, models.RoutingTargetChain) else target
             )
             if gateway_target is models.GLOBAL:
                 options["inferenceRegion"] = {"scope": "global"}
             elif isinstance(gateway_target, models.GeoRegion):
                 options["inferenceRegion"] = {"geoRegion": str(gateway_target)}
             else:
-                options["inferenceRegion"] = {
-                    "providerRegion": str(gateway_target)
-                }
+                options["inferenceRegion"] = {"providerRegion": str(gateway_target)}
         if isinstance(routing.routing_target, models.RoutingTargetChain):
             leg = routing.routing_target.provider
             target_provider = provider or "gateway"
             target_options = body_provider_options(body, target_provider)
             leg_value = "global" if leg is models.GLOBAL else str(leg)
-            if target_provider == "anthropic" and isinstance(
-                leg, models.GeoRegion
-            ):
+            if target_provider == "anthropic" and isinstance(leg, models.GeoRegion):
                 target_options["inferenceGeo"] = leg_value
             else:
                 target_options["region"] = leg_value
@@ -251,13 +232,8 @@ def request_options(
         if not isinstance(value.provider_params, Mapping):
             raise TypeError("ai-gateway provider_params must be a mapping")
         gw_params = value.provider_params.get(gateway_params.GatewayParams)
-        if gw_params is not None and not isinstance(
-            gw_params, gateway_params.GatewayParams
-        ):
-            raise TypeError(
-                "ai-gateway provider_params[GatewayParams] "
-                "must be GatewayParams"
-            )
+        if gw_params is not None and not isinstance(gw_params, gateway_params.GatewayParams):
+            raise TypeError("ai-gateway provider_params[GatewayParams] must be GatewayParams")
         if gw_params is not None:
             options = body_provider_options(body, "gateway")
             if gw_params.quota_entity_id is not None:
@@ -267,22 +243,16 @@ def request_options(
             if gw_params.hipaa_compliant is not None:
                 options["hipaaCompliant"] = gw_params.hipaa_compliant
             if gw_params.disallow_prompt_training is not None:
-                options["disallowPromptTraining"] = (
-                    gw_params.disallow_prompt_training
-                )
+                options["disallowPromptTraining"] = gw_params.disallow_prompt_training
             if gw_params.byok is not None:
                 options["byok"] = {
-                    byok_provider: [
-                        dict(credential) for credential in credentials
-                    ]
+                    byok_provider: [dict(credential) for credential in credentials]
                     for byok_provider, credentials in gw_params.byok.items()
                 }
             if gw_params.provider_timeouts is not None:
                 provider_timeouts: dict[str, Any] = {}
                 if gw_params.provider_timeouts.byok is not None:
-                    provider_timeouts["byok"] = dict(
-                        gw_params.provider_timeouts.byok
-                    )
+                    provider_timeouts["byok"] = dict(gw_params.provider_timeouts.byok)
                 if provider_timeouts:
                     options["providerTimeouts"] = provider_timeouts
 
@@ -303,16 +273,12 @@ def request_options(
                     elif seed is not None and not isinstance(
                         seed, models.RandomSeed | models.ModelProviderDefault
                     ):
-                        raise TypeError(
-                            "seed must be an int, RANDOM, DEFAULT, or None"
-                        )
+                        raise TypeError("seed must be an int, RANDOM, DEFAULT, or None")
                 case models.TopKSamplerParams(top_k=top_k):
                     if not isinstance(top_k, models.ModelProviderDefault):
                         body["topK"] = top_k
                 case models.MinPSamplerParams(min_p=min_p):
-                    if min_p is not None and not isinstance(
-                        min_p, models.ModelProviderDefault
-                    ):
+                    if min_p is not None and not isinstance(min_p, models.ModelProviderDefault):
                         raise ValueError("AI Gateway does not support min_p")
                 case models.RepetitionPenaltyParams() as repetition:
                     if not isinstance(
@@ -331,25 +297,18 @@ def request_options(
                             models.ModelProviderDefault,
                         )
                     ):
-                        raise ValueError(
-                            "AI Gateway does not support repetition_penalty"
-                        )
+                        raise ValueError("AI Gateway does not support repetition_penalty")
                     if repetition.consideration_window is not None and (
                         not isinstance(
                             repetition.consideration_window,
                             models.ModelProviderDefault,
                         )
                     ):
-                        raise ValueError(
-                            "AI Gateway does not support consideration_window"
-                        )
+                        raise ValueError("AI Gateway does not support consideration_window")
 
     # context management
     context_management = value.context_management
-    if (
-        context_management is not None
-        and context_management.compaction is not None
-    ):
+    if context_management is not None and context_management.compaction is not None:
         threshold = context_management.compaction.value
         if provider == "openai":
             body_provider_options(body, "openai")["contextManagement"] = [
@@ -368,21 +327,14 @@ def request_options(
                 ]
             }
         else:
-            raise ValueError(
-                "AI Gateway context management requires an OpenAI or "
-                "Anthropic model"
-            )
+            raise ValueError("AI Gateway context management requires an OpenAI or Anthropic model")
 
     # tool calling
     if value.tool_calling is not None:
         tool_calling = value.tool_calling
-        if not isinstance(
-            tool_calling.max_tool_calls, models.ModelProviderDefault
-        ):
+        if not isinstance(tool_calling.max_tool_calls, models.ModelProviderDefault):
             body["maxToolCalls"] = tool_calling.max_tool_calls
-        if not isinstance(
-            tool_calling.parallel_tool_calls, models.ModelProviderDefault
-        ):
+        if not isinstance(tool_calling.parallel_tool_calls, models.ModelProviderDefault):
             body["parallelToolCalls"] = tool_calling.parallel_tool_calls
         tool_choice = tool_calling.tool_choice
         if isinstance(tool_choice, models.ToolChoiceMode):
@@ -393,17 +345,13 @@ def request_options(
                 "toolName": str(tool_choice),
             }
         else:
-            body["activeTools"] = sorted(
-                str(tool) for tool in tool_choice.tools
-            )
+            body["activeTools"] = sorted(str(tool) for tool in tool_choice.tools)
             body["toolChoice"] = tool_choice.mode.value
 
     # provider service
     if value.provider_service is not None:
         options = body_provider_options(body, provider or "gateway")
-        if not isinstance(
-            value.provider_service.service_tier, models.ModelProviderDefault
-        ):
+        if not isinstance(value.provider_service.service_tier, models.ModelProviderDefault):
             options["serviceTier"] = value.provider_service.service_tier
 
     # safety identifier, metadata, tags
@@ -413,9 +361,7 @@ def request_options(
     if value.metadata is not None:
         body["metadata"] = dict(value.metadata)
         if provider in {"openai", "anthropic"}:
-            body_provider_options(body, provider)["metadata"] = dict(
-                value.metadata
-            )
+            body_provider_options(body, provider)["metadata"] = dict(value.metadata)
 
     if value.tags is not None:
         body_provider_options(body, "gateway")["tags"] = sorted(value.tags)
@@ -427,9 +373,7 @@ def request_options(
             body["maxOutputTokens"] = output.max_tokens
         if output.include is not None:
             if provider == "openai":
-                body_provider_options(body, "openai")["include"] = sorted(
-                    output.include
-                )
+                body_provider_options(body, "openai")["include"] = sorted(output.include)
             else:
                 body["include"] = sorted(output.include)
         if output.text_verbosity is not None and not isinstance(
@@ -448,10 +392,7 @@ def request_options(
                 options["promptCacheKey"] = cache.key
             if not isinstance(cache.retention, models.ModelProviderDefault):
                 options["promptCacheRetention"] = cache.retention
-        elif (
-            not isinstance(cache.retention, models.ModelProviderDefault)
-            or cache.key is not None
-        ):
+        elif not isinstance(cache.retention, models.ModelProviderDefault) or cache.key is not None:
             options = body_provider_options(body, "gateway")
             if cache.key is not None:
                 options["cacheKey"] = cache.key
@@ -498,15 +439,11 @@ def expand_tool_call(
         provider_executed_ids = set()
     tool_name = data.get("toolName", "")
     tool_input = data.get("input", "")
-    args_str = (
-        tool_input if isinstance(tool_input, str) else json.dumps(tool_input)
-    )
+    args_str = tool_input if isinstance(tool_input, str) else json.dumps(tool_input)
     if is_provider_executed(data) or tc_id in provider_executed_ids:
         provider_executed_ids.add(tc_id)
         return [
-            types.events.BuiltinToolStart(
-                tool_call_id=tc_id, tool_name=tool_name
-            ),
+            types.events.BuiltinToolStart(tool_call_id=tc_id, tool_name=tool_name),
             types.events.BuiltinToolDelta(tool_call_id=tc_id, chunk=args_str),
             types.events.BuiltinToolEnd(
                 tool_call_id=tc_id,
@@ -520,13 +457,11 @@ def expand_tool_call(
     return [
         types.events.ToolStart(tool_call_id=tc_id, tool_name=tool_name),
         types.events.ToolDelta(tool_call_id=tc_id, chunk=args_str),
-        types.events.ToolEnd(
-            tool_call_id=tc_id, tool_call=types.messages.DUMMY_TOOL_CALL
-        ),
+        types.events.ToolEnd(tool_call_id=tc_id, tool_call=types.messages.DUMMY_TOOL_CALL),
     ]
 
 
-# AI SDK finish reasons → the framework's finish reasons (the gen_ai
+# KHULNASOFT AI finish reasons → the framework's finish reasons (the gen_ai
 # semconv vocabulary, see ``types.events.StreamEnd``); unmapped values
 # (``other``, ``unknown``) pass through raw.
 FINISH_REASONS: dict[str, str] = {
@@ -573,9 +508,7 @@ def parse_usage(data: Any) -> types.usage.Usage:
     input_tokens_obj = data.get("inputTokens")
     output_tokens_obj = data.get("outputTokens")
 
-    if isinstance(input_tokens_obj, dict) or isinstance(
-        output_tokens_obj, dict
-    ):
+    if isinstance(input_tokens_obj, dict) or isinstance(output_tokens_obj, dict):
         inp = input_tokens_obj if isinstance(input_tokens_obj, dict) else {}
         out = output_tokens_obj if isinstance(output_tokens_obj, dict) else {}
         return types.usage.Usage(
@@ -589,9 +522,7 @@ def parse_usage(data: Any) -> types.usage.Usage:
 
     return types.usage.Usage(
         input_tokens=data.get("prompt_tokens") or data.get("inputTokens") or 0,
-        output_tokens=(
-            data.get("completion_tokens") or data.get("outputTokens") or 0
-        ),
+        output_tokens=(data.get("completion_tokens") or data.get("outputTokens") or 0),
         raw=data,
     )
 
@@ -660,9 +591,7 @@ async def generate_image(
     files: list[types.messages.FilePart] = []
     for img_b64 in raw_images:
         media_type = types.media.detect_image_media_type(img_b64) or "image/png"
-        files.append(
-            types.messages.FilePart(data=img_b64, media_type=media_type)
-        )
+        files.append(types.messages.FilePart(data=img_b64, media_type=media_type))
 
     return ops.items.Item(
         value=files,
@@ -757,9 +686,7 @@ async def generate_video(
             for frame in frame_images
         ]
     if references:
-        body["inputReferences"] = [
-            _video_reference_to_wire(reference) for reference in references
-        ]
+        body["inputReferences"] = [_video_reference_to_wire(reference) for reference in references]
 
     try:
         async with gateway.stream(
@@ -802,16 +729,10 @@ async def generate_video(
             ) = await models.core.helpers.files.download(video_data["url"])
             if content_type:
                 media_type = content_type
-            files.append(
-                types.messages.FilePart(
-                    data=downloaded_bytes, media_type=media_type
-                )
-            )
+            files.append(types.messages.FilePart(data=downloaded_bytes, media_type=media_type))
         else:
             raw_data = video_data.get("data", "")
-            files.append(
-                types.messages.FilePart(data=raw_data, media_type=media_type)
-            )
+            files.append(types.messages.FilePart(data=raw_data, media_type=media_type))
 
     return ops.items.Item(
         value=files,
@@ -866,12 +787,8 @@ async def generate_audio(
 
     files: list[types.messages.FilePart] = []
     if audio_b64:
-        media_type = (
-            types.media.detect_audio_media_type(audio_b64) or "audio/mpeg"
-        )
-        files.append(
-            types.messages.FilePart(data=audio_b64, media_type=media_type)
-        )
+        media_type = types.media.detect_audio_media_type(audio_b64) or "audio/mpeg"
+        files.append(types.messages.FilePart(data=audio_b64, media_type=media_type))
 
     return ops.items.Item(
         value=files,

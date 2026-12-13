@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from collections import deque
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Mapping
 from types import TracebackType
-from typing import Protocol, TypeAlias
+from typing import Protocol
 
 import anyio
 
@@ -16,7 +16,7 @@ from khulnasoft._internal.core.iter_coroutine import iter_coroutine
 from khulnasoft.sandbox._internal.log_stream import _parse_command_log_record
 from khulnasoft.sandbox._internal.models import ProcessLogStream
 
-_OpenResponse: TypeAlias = Callable[[], StreamingResponse | Awaitable[StreamingResponse]]
+_OpenResponse = Callable[[], StreamingResponse | Awaitable[StreamingResponse]]
 
 
 class _TextBuffer:

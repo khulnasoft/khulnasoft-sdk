@@ -20,6 +20,7 @@ def mock_env_clear(monkeypatch: pytest.MonkeyPatch) -> Generator[None, None, Non
         # General Khulnasoft
         "KHULNASOFT_TOKEN",
         "KHULNASOFT_TEAM_ID",
+        "KHULNASOFT_ORG_ID",
         "KHULNASOFT_PROJECT_ID",
         # Blob storage
         "BLOB_READ_WRITE_TOKEN",

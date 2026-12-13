@@ -23,7 +23,7 @@ import pydantic
 from typing_extensions import TypeVar
 
 from .. import experimental_telemetry as telemetry, models, types, util
-from ..types import agent_events as agent_events_, events as events_
+from ..types import agent_events as agent_events_
 from . import hooks as hooks_, runtime
 from .agent_streaming import _process_interrupted_hooks, yield_from
 from .agent_tools import (
@@ -95,7 +95,7 @@ class AgentStream(Generic[AgentOutputT]):
         # consumer has seen so far.
         if isinstance(event, agent_events_.RunBlocked):
             self._blocked = True
-        elif isinstance(event, events_.PendingHookEvent):
+        elif isinstance(event, agent_events_.PendingHookEvent):
             self._deferred_hooks[event.hook.hook_id] = event.hook
         elif isinstance(event, agent_events_.HookEvent):
             # A blocked run can only resume via a hook resolution
@@ -418,7 +418,7 @@ class Agent:
             registry = hooks_._hook_registry.get(None) or hooks_.HookRegistry()
 
         async def _events() -> AsyncGenerator[agent_events_.AgentEvent]:
-            tracker = events_.RunStateTracker()
+            tracker = agent_events_.RunStateTracker()
             retry_filter = agent_events_._RetryFilter()
             source = self.loop(context)
             async with contextlib.aclosing(runtime.run(source)) as events:

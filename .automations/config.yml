@@ -1,0 +1,5 @@
+version: 1
+owners:
+  - github:khulnasoft-bot
+# Extensions are disabled until listed here, for example github: {}.
+extensions: {}

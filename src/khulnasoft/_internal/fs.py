@@ -9,7 +9,7 @@ The async platform delegates to ``anyio``'s async filesystem primitives.
 from __future__ import annotations
 
 import os
-from typing import BinaryIO, Generic, Protocol, TypeVar
+from typing import BinaryIO, Protocol, TypeVar
 
 import anyio
 
@@ -103,7 +103,7 @@ class AsyncFilesystemPlatform:
         return await anyio.Path(_coerce_path(path)).exists()
 
 
-class FilesystemClient(Generic[HandleT]):
+class FilesystemClient[HandleT: (SyncFileHandle, AsyncFileHandle)]:
     """Shared filesystem client with a transport-backed async API."""
 
     def __init__(self, *, platform: FilesystemPlatform[HandleT]) -> None:

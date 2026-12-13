@@ -43,16 +43,12 @@ class Tool(pydantic.BaseModel):
         match self.kind:
             case "function":
                 if self.spec is None:
-                    raise ValueError(
-                        "function tools require spec=ToolSpec(...)"
-                    )
+                    raise ValueError("function tools require spec=ToolSpec(...)")
 
             case "provider":
                 if self.spec is not None:
                     raise ValueError("provider tools cannot have spec")
                 if self.tool_config is None or self.tool_config.id is None:
-                    raise ValueError(
-                        "provider tools require tool_config with an id"
-                    )
+                    raise ValueError("provider tools require tool_config with an id")
 
         return self

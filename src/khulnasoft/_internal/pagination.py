@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncGenerator, Awaitable, Callable, Iterator, Sequence
 from dataclasses import dataclass
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 from khulnasoft._internal.core.iter_coroutine import iter_coroutine
 
@@ -12,7 +12,7 @@ PageInfoT = TypeVar("PageInfoT")
 
 
 @dataclass(frozen=True)
-class PageController(Generic[PageT, ItemT, PageInfoT]):
+class PageController[PageT, ItemT, PageInfoT]:
     get_items: Callable[[PageT], Sequence[ItemT]]
     get_next_page_info: Callable[[PageT], PageInfoT | None]
     fetch_next_page: Callable[[PageInfoT], Awaitable[PageT]]

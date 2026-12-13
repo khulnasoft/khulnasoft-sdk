@@ -38,4 +38,4 @@ src/khulnasoft/cron/
 
 ## Requirements
 
-Python 3.10 or later. No dependencies.
+Python 3.12 or later. No dependencies.

@@ -6,17 +6,17 @@ construction, and immutable afterwards.
 
 from collections.abc import Mapping
 from datetime import datetime, timedelta
-from typing import Any, Literal, TypeAlias
+from typing import Any, Literal
 
 from pydantic import Field, model_serializer
 
 from khulnasoft.connect._internal.base import ConnectModel, StringContainer, StringField
 
-DurationInput: TypeAlias = int | float | timedelta
+DurationInput = int | float | timedelta
 """A duration accepted at the public boundary: seconds as a number, or a timedelta."""
 
-JSONValue: TypeAlias = Any
-JSONObject: TypeAlias = Mapping[str, JSONValue]
+JSONValue = Any
+JSONObject = Mapping[str, JSONValue]
 
 
 class ConnectAppTokenSubject(ConnectModel):
@@ -65,7 +65,7 @@ class ConnectTokenExchangeSubject(ConnectModel):
     type: Literal["token"] = "token"
 
 
-ConnectTokenSubject: TypeAlias = (
+ConnectTokenSubject = (
     ConnectAppTokenSubject
     | ConnectUserTokenSubject
     | ConnectJwtBearerTokenSubject
@@ -95,7 +95,7 @@ class ConnectCustomAuthorizationDetail(ConnectModel):
         return {**dict(self.details), "type": self.type}
 
 
-ConnectAuthorizationDetail: TypeAlias = (
+ConnectAuthorizationDetail = (
     ConnectGitHubAppInstallationAuthorizationDetail | ConnectCustomAuthorizationDetail
 )
 

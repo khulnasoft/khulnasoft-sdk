@@ -107,5 +107,5 @@ async def _response_body(response: AsyncHttpResponse) -> _ResponseBody:
     error = data.get("error")
     return _ResponseBody(
         error=str(error) if error else None,
-        original_message_id=MessageID(str(original_message_id)) if original_message_id else None,
+        original_message_id=str(original_message_id) if original_message_id else None,
     )

@@ -106,9 +106,7 @@ def fix_tool_args(
                 try:
                     json.loads(part.tool_args)
                 except (json.JSONDecodeError, TypeError):
-                    issues.append(
-                        Issue(kind="invalid-tool-args", message_id=msg.id)
-                    )
+                    issues.append(Issue(kind="invalid-tool-args", message_id=msg.id))
                     part = part.model_copy(update={"tool_args": "{}"})
                     changed = True
             parts.append(part)
@@ -143,9 +141,7 @@ def check_tool_ids(messages: list[messages_.Message]) -> list[Issue]:
                 if not isinstance(part, messages_.ToolCallPart):
                     continue
                 if part.tool_call_id in seen_call_ids:
-                    issues.append(
-                        Issue(kind="duplicate-tool-call", message_id=msg.id)
-                    )
+                    issues.append(Issue(kind="duplicate-tool-call", message_id=msg.id))
                 else:
                     seen_call_ids.add(part.tool_call_id)
                 pending_call_ids.add(part.tool_call_id)
@@ -155,17 +151,13 @@ def check_tool_ids(messages: list[messages_.Message]) -> list[Issue]:
                 if not isinstance(part, messages_.ToolResultPart):
                     continue
                 if part.tool_call_id in seen_result_ids:
-                    issues.append(
-                        Issue(kind="duplicate-tool-result", message_id=msg.id)
-                    )
+                    issues.append(Issue(kind="duplicate-tool-result", message_id=msg.id))
                 else:
                     seen_result_ids.add(part.tool_call_id)
                 if part.tool_call_id in pending_call_ids:
                     pending_call_ids.remove(part.tool_call_id)
                 else:
-                    issues.append(
-                        Issue(kind="orphaned-tool-result", message_id=msg.id)
-                    )
+                    issues.append(Issue(kind="orphaned-tool-result", message_id=msg.id))
 
     return issues
 
@@ -198,8 +190,7 @@ def close_orphaned_tool_calls(
         if not pending:
             return
         issues.extend(
-            Issue(kind="orphaned-tool-call", message_id=msg_id)
-            for _, msg_id in pending.values()
+            Issue(kind="orphaned-tool-call", message_id=msg_id) for _, msg_id in pending.values()
         )
         result.append(
             builders.tool_message(
@@ -225,10 +216,7 @@ def close_orphaned_tool_calls(
 
         if msg.role == "assistant":
             for part in msg.parts:
-                if (
-                    isinstance(part, messages_.ToolCallPart)
-                    and part.tool_call_id not in answered
-                ):
+                if isinstance(part, messages_.ToolCallPart) and part.tool_call_id not in answered:
                     pending[part.tool_call_id] = (part, msg.id)
         elif msg.role == "tool":
             for part in msg.parts:

@@ -32,7 +32,7 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from datetime import timedelta
 from types import ModuleType
-from typing import TYPE_CHECKING, Any, TypeAlias, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import httpx2 as httpx
 
@@ -43,7 +43,7 @@ if TYPE_CHECKING:
     # not be imported when the extra is absent.
     from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
 
-JwksDocument: TypeAlias = dict[str, Any]
+JwksDocument = dict[str, Any]
 """A parsed JWKS document. JSON, so its values stay dynamic."""
 
 KHULNASOFT_OIDC_ISSUER = "https://oidc.khulnasoft.com"

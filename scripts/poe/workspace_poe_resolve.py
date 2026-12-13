@@ -24,6 +24,7 @@ def workspace_members() -> list[tuple[str, str]]:
 
 ROOT_TASKS = {
     "fix": "fix-root",
+    "format": "format-root",
     "lint": "lint-root",
     "test": "test-root",
     "typecheck": "typecheck-root",

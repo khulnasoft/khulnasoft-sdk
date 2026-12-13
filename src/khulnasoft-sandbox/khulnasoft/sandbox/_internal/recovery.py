@@ -61,11 +61,11 @@ class SandboxRecoveryCoordinator(Protocol):
 _ResultT = TypeVar("_ResultT")
 
 
-async def execute_with_sandbox_recovery(
-    operation: Callable[[str], Awaitable[_ResultT]],
+async def execute_with_sandbox_recovery[ResultT](
+    operation: Callable[[str], Awaitable[ResultT]],
     *,
     coordinator: SandboxRecoveryCoordinator,
-) -> _ResultT:
+) -> ResultT:
     """Run an operation once, optionally recover, and replay it once.
 
     ``operation`` is called separately for the first attempt and the replay,

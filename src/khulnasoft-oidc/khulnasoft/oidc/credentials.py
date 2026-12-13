@@ -45,7 +45,7 @@ def get_credentials(
 
     token = token or os.getenv("KHULNASOFT_TOKEN")
     project_id = project_id or os.getenv("KHULNASOFT_PROJECT_ID")
-    team_id = team_id or os.getenv("KHULNASOFT_TEAM_ID")
+    team_id = team_id or os.getenv("KHULNASOFT_ORG_ID") or os.getenv("KHULNASOFT_TEAM_ID")
 
     if token and project_id and team_id:
         return Credentials(token=token, project_id=project_id, team_id=team_id)
@@ -53,5 +53,6 @@ def get_credentials(
     raise RuntimeError(
         "Missing credentials. "
         "For local development, run 'khulnasoft link && khulnasoft env pull'. "
-        "Otherwise, set KHULNASOFT_TOKEN, KHULNASOFT_PROJECT_ID, and KHULNASOFT_TEAM_ID."
+        "Otherwise, set KHULNASOFT_TOKEN, KHULNASOFT_PROJECT_ID, and "
+        "KHULNASOFT_TEAM_ID or KHULNASOFT_ORG_ID."
     )

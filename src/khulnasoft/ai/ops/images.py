@@ -52,9 +52,7 @@ class ImageParams:
     aspect_ratio: str | None = None
     """Aspect ratio as ``"{width}:{height}"``, e.g. ``"16:9"``."""
     seed: int | None = None
-    provider_options: Mapping[str, Any] = dataclasses.field(
-        default_factory=dict
-    )
+    provider_options: Mapping[str, Any] = dataclasses.field(default_factory=dict)
     """Provider-specific options, keyed by provider name."""
 
 
@@ -79,9 +77,7 @@ async def generate_image(
         provider=model.provider.name,
     )
     async with telemetry.span(data) as sp:
-        item = await model.provider.generate_image(
-            model, prompt, params=params or ImageParams()
-        )
+        item = await model.provider.generate_image(model, prompt, params=params or ImageParams())
         sp.data.usage = item.usage
         sp.data.output_count = len(item.value)
         if item.warnings:

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Install a built bundle wheel and run the package tests against it.
 #
 # Usage: test_installed_wheel.sh <package> <wheel>
@@ -38,13 +38,14 @@ if [ -z "$PACKAGE_ROOT" ]; then
 fi
 
 WORKDIR=$(mktemp -d "${TMPDIR:-/tmp}/test-installed-wheel.XXXXXX")
+
 trap 'rm -rf "$WORKDIR"' EXIT INT TERM
 
 echo "creating environment for $PACKAGE"
 uv venv --no-config "$WORKDIR/venv"
 VENV_PYTHON=$WORKDIR/venv/bin/python
 
-echo "installing test tooling"
+# Install only required test dependencies for faster setup
 uv pip install --project "$ROOT" --python "$VENV_PYTHON" --group dev
 
 echo "installing $WHEEL"
@@ -62,8 +63,7 @@ PY
     exit 0
 fi
 
-cp -R "$PACKAGE_ROOT/tests" "$WORKDIR/tests"
-
+cp -RL "$PACKAGE_ROOT/tests" "$WORKDIR/tests"
 # Only the repo-local vendored test helpers (for example vendor.respx.plugin)
 # may come from the source tree. The package itself must resolve from the wheel.
 cd "$WORKDIR"
@@ -146,7 +146,10 @@ def pytest_filter_for_tests(root: Path) -> list[str]:
     if not tests.is_dir():
         return args
     for path in sorted(tests.rglob("test_*.py")):
-        source = path.read_text(encoding="utf-8")
+        try:
+            source = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
         try:
             module = ast.parse(source, filename=str(path))
         except SyntaxError:

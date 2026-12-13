@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Final, TypeAlias, final
+from typing import Final, final
 
 import os
 import re
@@ -21,8 +21,8 @@ from .constants import (
 )
 from .errors import DeploymentResolutionError, TokenResolutionError
 
-DeploymentID: TypeAlias = str
-BaseUrl: TypeAlias = str | Callable[[str], str]
+DeploymentID = str
+BaseUrl = str | Callable[[str], str]
 
 
 @final
@@ -37,7 +37,7 @@ class AllDeployments:
 
 CURRENT_DEPLOYMENT: Final = CurrentDeployment()
 ALL_DEPLOYMENTS: Final = AllDeployments()
-DeploymentOption: TypeAlias = DeploymentID | CurrentDeployment | AllDeployments
+DeploymentOption = DeploymentID | CurrentDeployment | AllDeployments
 REGION_PATTERN = re.compile(r"^[a-z]{2,5}[0-9]{1,2}$")
 
 PROTECTED_HEADERS = {

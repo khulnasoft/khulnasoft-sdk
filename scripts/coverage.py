@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -10,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 COVERAGE_FILE = ROOT / ".coverage"
 COVERAGE_XML = ROOT / "coverage.xml"
+COVERAGE_HTML = ROOT / "htmlcov"
 DEFAULT_FAIL_UNDER = 80.0
 
 
@@ -17,6 +19,7 @@ def _clean() -> None:
     for path in ROOT.glob(".coverage*"):
         path.unlink(missing_ok=True)
     COVERAGE_XML.unlink(missing_ok=True)
+    shutil.rmtree(COVERAGE_HTML, ignore_errors=True)
 
 
 def _run(command: list[str], *, env: dict[str, str]) -> int:
@@ -78,15 +81,20 @@ def main(argv: list[str] | None = None) -> int:
             "-m",
             "coverage",
             "report",
+            "--show-missing",
             f"--fail-under={args.fail_under}",
         ],
+        env=env,
+    )
+    html_status = _run(
+        [sys.executable, "-m", "coverage", "html", "-d", str(COVERAGE_HTML)],
         env=env,
     )
     xml_status = _run(
         [sys.executable, "-m", "coverage", "xml", "-o", str(COVERAGE_XML)],
         env=env,
     )
-    return report_status or xml_status
+    return report_status or html_status or xml_status
 
 
 if __name__ == "__main__":

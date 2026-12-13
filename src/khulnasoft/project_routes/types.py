@@ -2,20 +2,20 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import datetime
-from typing import Any, Literal, TypeAlias
+from typing import Any, Literal
 
 import pydantic
 from pydantic import Field
 from pydantic.alias_generators import to_camel
 
-SrcSyntax: TypeAlias = Literal["equals", "path-to-regexp", "regex"]
-RouteType: TypeAlias = Literal["rewrite", "redirect", "set_status", "transform"]
-RouteDiff: TypeAlias = bool | Literal["only"]
-ConditionType: TypeAlias = Literal["host", "header", "cookie", "query"]
-TransformType: TypeAlias = Literal["request.headers", "request.query", "response.headers"]
-TransformOperation: TypeAlias = Literal["append", "set", "delete"]
-Placement: TypeAlias = Literal["start", "end", "after", "before"]
-VersionAction: TypeAlias = Literal["promote", "restore", "discard"]
+SrcSyntax = Literal["equals", "path-to-regexp", "regex"]
+RouteType = Literal["rewrite", "redirect", "set_status", "transform"]
+RouteDiff = bool | Literal["only"]
+ConditionType = Literal["host", "header", "cookie", "query"]
+TransformType = Literal["request.headers", "request.query", "response.headers"]
+TransformOperation = Literal["append", "set", "delete"]
+Placement = Literal["start", "end", "after", "before"]
+VersionAction = Literal["promote", "restore", "discard"]
 
 REDIRECT_STATUS_CODES = frozenset({301, 302, 303, 307, 308})
 
@@ -149,9 +149,7 @@ class SetStatusRoute(_Model):
         )
 
 
-RouteSpec: TypeAlias = (
-    RewriteRoute | RedirectRoute | SetStatusRoute | RouteInput | Mapping[str, Any]
-)
+RouteSpec = RewriteRoute | RedirectRoute | SetStatusRoute | RouteInput | Mapping[str, Any]
 """A route to create: an authoring model or a ``khulnasoft.json``-shaped mapping."""
 
 

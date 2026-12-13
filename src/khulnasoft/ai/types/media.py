@@ -93,10 +93,7 @@ def infer_media_type(url: str) -> str:
         guessed, _ = mimetypes.guess_type(url)
         if guessed:
             return guessed
-    raise ValueError(
-        f"Cannot infer media_type from URL: {url!r}. "
-        "Provide media_type explicitly."
-    )
+    raise ValueError(f"Cannot infer media_type from URL: {url!r}. Provide media_type explicitly.")
 
 
 # ---------------------------------------------------------------------------
@@ -225,10 +222,7 @@ def _strip_id3_tags(data: bytes) -> bytes:
         return data
     # Syncsafe integer: 4 bytes, 7 bits each
     size = (
-        (data[6] & 0x7F) << 21
-        | (data[7] & 0x7F) << 14
-        | (data[8] & 0x7F) << 7
-        | (data[9] & 0x7F)
+        (data[6] & 0x7F) << 21 | (data[7] & 0x7F) << 14 | (data[8] & 0x7F) << 7 | (data[9] & 0x7F)
     )
     offset = size + 10
     return data[offset:] if offset < len(data) else data
@@ -313,10 +307,7 @@ def detect_media_type(
     for media_type, prefix in signatures:
         if len(raw) < len(prefix):
             continue
-        if all(
-            expected is None or raw[i] == expected
-            for i, expected in enumerate(prefix)
-        ):
+        if all(expected is None or raw[i] == expected for i, expected in enumerate(prefix)):
             return media_type
 
     return None

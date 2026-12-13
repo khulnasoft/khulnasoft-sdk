@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, ClassVar, cast
-from typing_extensions import override
+from typing import Any, ClassVar, cast, override
 
 import json
 import logging

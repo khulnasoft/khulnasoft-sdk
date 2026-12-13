@@ -72,9 +72,7 @@ class VideoParams:
     seed: int | None = None
     generate_audio: bool | None = None
     """Whether the model should generate audio alongside the video."""
-    provider_options: Mapping[str, Any] = dataclasses.field(
-        default_factory=dict
-    )
+    provider_options: Mapping[str, Any] = dataclasses.field(default_factory=dict)
     """Provider-specific options, keyed by provider name."""
 
 
@@ -100,9 +98,7 @@ async def generate_video(
         provider=model.provider.name,
     )
     async with telemetry.span(data) as sp:
-        item = await model.provider.generate_video(
-            model, prompt, params=params or VideoParams()
-        )
+        item = await model.provider.generate_video(model, prompt, params=params or VideoParams())
         sp.data.usage = item.usage
         sp.data.output_count = len(item.value)
         if item.warnings:

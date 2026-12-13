@@ -23,13 +23,9 @@ def map_error(
 
     # Failures without an HTTP response.
     if isinstance(exc, typesafe.TypeSafeAPITimeoutError):
-        return ai_errors.ProviderTimeoutError(
-            message, provider=provider, is_retryable=True
-        )
+        return ai_errors.ProviderTimeoutError(message, provider=provider, is_retryable=True)
     if isinstance(exc, typesafe.TypeSafeAPIConnectionError):
-        return ai_errors.ProviderConnectionError(
-            message, provider=provider, is_retryable=True
-        )
+        return ai_errors.ProviderConnectionError(message, provider=provider, is_retryable=True)
     if not isinstance(exc, typesafe.TypeSafeAPIError):
         # Client-side SDK failures, such as an invalid request body.
         return ai_errors.ProviderAPIError(message, provider=provider)

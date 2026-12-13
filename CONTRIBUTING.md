@@ -115,7 +115,7 @@ secrets are unavailable.
 Pull requests run the Python 3.12 gate (`poe lint`, `poe typecheck`,
 `poe coverage`, the news-fragment check, and
 `uv build --all-packages --no-sources`) plus the pre-commit workflow. Pushes to
-`main` and the nightly schedule also run the test suite on Python 3.10 through
+`main` and the nightly schedule also run the test suite on Python 3.12 through
 3.14, and run `poe test-examples` as a post-merge signal. The nightly schedule
 also audits the locked environment with `pip-audit` and uploads a CycloneDX
 SBOM.
@@ -124,6 +124,12 @@ Auto-fix formatting and simple lint issues with:
 
 ```sh
 uv run poe fix
+```
+
+Format only, without lint fixes, with:
+
+```sh
+uv run poe format
 ```
 
 Remove local caches, coverage files, and build artifacts with:

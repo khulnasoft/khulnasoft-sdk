@@ -7,7 +7,7 @@ name = "khulnasoft-django-tasks"
 dynamic = ["version"]
 description = "Django task backend backed by Khulnasoft Queue Service"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE", "LICENSE.*"]
 dependencies = [

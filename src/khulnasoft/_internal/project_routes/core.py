@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 from datetime import timedelta
-from typing import Any, TypeVar, cast
+from typing import Any, cast
 from urllib.parse import quote
 
 import pydantic
@@ -31,8 +31,6 @@ from khulnasoft.project_routes.types import (
     RouteType,
     RouteVersion,
 )
-
-_ModelT = TypeVar("_ModelT", bound=pydantic.BaseModel)
 
 
 class _VersionEnvelope(pydantic.BaseModel):
@@ -78,7 +76,7 @@ def _error_code(parsed: object | None) -> str | None:
     return None
 
 
-def _validate(payload: dict[str, Any], model: type[_ModelT]) -> _ModelT:
+def _validate[ModelT: pydantic.BaseModel](payload: dict[str, Any], model: type[ModelT]) -> ModelT:
     try:
         return model.model_validate(payload)
     except pydantic.ValidationError as exc:

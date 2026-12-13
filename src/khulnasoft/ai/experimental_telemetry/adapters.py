@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any, Protocol, TypeVar, cast, overload, runtim
 from typing_extensions import TypeVar as BackportTypeVar
 
 from .span import Span
-from .span_data import DataT_co, SpanData, _FrameworkData
+from .span_data import SpanData, _FrameworkData
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ class AdapterProtocol(Protocol):
     async def on_span_end(self, span: Span, /) -> None: ...
 
 
-class AdapterCallable:
+class AdapterCallable(Protocol):
     """The ``__call__`` shape the :func:`adapter` decorator accepts.
 
     Static-typing companion to :class:`AdapterProtocol`: checkers don't

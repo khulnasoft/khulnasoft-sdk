@@ -9,7 +9,12 @@ import pytest
 from httpx2 import Response
 
 import vendor.respx as respx
-from khulnasoft._internal.core.http import NO_TIMEOUT, AsyncTransport, SyncTransport
+from khulnasoft._internal.core.http import (
+    NO_READ_TIMEOUT,
+    NO_TIMEOUT,
+    AsyncTransport,
+    SyncTransport,
+)
 from khulnasoft._internal.core.iter_coroutine import iter_coroutine
 
 CLIENT_TIMEOUT = {
@@ -29,6 +34,12 @@ DISABLED_TIMEOUT = {
     "read": None,
     "write": None,
     "pool": None,
+}
+NO_READ_TIMEOUT_CONFIG = {
+    "connect": CLIENT_TIMEOUT["connect"],
+    "read": None,
+    "write": CLIENT_TIMEOUT["write"],
+    "pool": CLIENT_TIMEOUT["pool"],
 }
 
 
@@ -87,6 +98,21 @@ def test_sync_request_can_disable_client_timeout() -> None:
 
 
 @respx.mock
+def test_sync_request_can_disable_only_the_read_timeout() -> None:
+    base_url = "https://api.example.com"
+    route = respx.get(f"{base_url}/ping").mock(return_value=Response(200, json={"ok": True}))
+    transport = SyncTransport(httpx.Client(base_url=base_url, timeout=_client_timeout()))
+
+    try:
+        response = iter_coroutine(transport.send("GET", "/ping", timeout=NO_READ_TIMEOUT))
+        assert response.status_code == 200
+    finally:
+        transport.close()
+
+    assert route.calls.last.request.extensions["timeout"] == NO_READ_TIMEOUT_CONFIG
+
+
+@respx.mock
 @pytest.mark.asyncio
 async def test_async_request_without_timeout_uses_client_default() -> None:
     base_url = "https://api.example.com"
@@ -132,3 +158,19 @@ async def test_async_request_can_disable_client_timeout() -> None:
         await transport.aclose()
 
     assert route.calls.last.request.extensions["timeout"] == DISABLED_TIMEOUT
+
+
+@respx.mock
+@pytest.mark.asyncio
+async def test_async_request_can_disable_only_the_read_timeout() -> None:
+    base_url = "https://api.example.com"
+    route = respx.get(f"{base_url}/ping").mock(return_value=Response(200, json={"ok": True}))
+    transport = AsyncTransport(httpx.AsyncClient(base_url=base_url, timeout=_client_timeout()))
+
+    try:
+        response = await transport.send("GET", "/ping", timeout=NO_READ_TIMEOUT)
+        assert response.status_code == 200
+    finally:
+        await transport.aclose()
+
+    assert route.calls.last.request.extensions["timeout"] == NO_READ_TIMEOUT_CONFIG

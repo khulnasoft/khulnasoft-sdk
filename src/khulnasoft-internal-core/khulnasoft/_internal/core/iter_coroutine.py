@@ -5,7 +5,7 @@ import typing
 _T = typing.TypeVar("_T")
 
 
-def iter_coroutine(coro: typing.Coroutine[None, None, _T]) -> _T:
+def iter_coroutine[T](coro: typing.Coroutine[None, None, T]) -> T:
     """Execute a non-suspending coroutine synchronously."""
     try:
         coro.send(None)

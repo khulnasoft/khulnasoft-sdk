@@ -138,7 +138,7 @@ src/khulnasoft-sandbox/khulnasoft/sandbox/
 
 ## Requirements
 
-Python 3.10 or later. Dependencies:
+Python 3.12 or later. Dependencies:
 - `khulnasoft-internal-core`
 - `khulnasoft-oidc`
 - `anyio`

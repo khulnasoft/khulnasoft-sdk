@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, ClassVar, Generic, Protocol, TypeAlias, TypeGuard, TypeVar, cast
+from typing import Any, ClassVar, Protocol, TypeGuard, TypeVar, cast
 
 from collections.abc import (
     AsyncIterable,
@@ -25,12 +25,12 @@ from .names import (
 T = TypeVar("T")
 _TYPE_VAR_TYPE = type(T)
 
-Duration: TypeAlias = int | float | timedelta
-MessageID: TypeAlias = str
-ReceiptHandle: TypeAlias = str
-RequestContent: TypeAlias = bytes | Iterable[bytes] | AsyncIterable[bytes]
-Headers: TypeAlias = Mapping[str, str]
-RawHeaders: TypeAlias = Mapping[str, str]
+Duration = int | float | timedelta
+MessageID = str
+ReceiptHandle = str
+RequestContent = bytes | Iterable[bytes] | AsyncIterable[bytes]
+Headers = Mapping[str, str]
+RawHeaders = Mapping[str, str]
 
 
 class StrContainer(Protocol):
@@ -69,7 +69,7 @@ def duration_to_float_seconds(duration: Duration) -> float:
 
 
 @dataclass(frozen=True, kw_only=True, eq=False)
-class BaseTopic(Generic[T]):
+class BaseTopic[T]:
     """Shared behaviour of :class:`Topic` and :class:`TopicPattern`.
 
     Use ``Topic`` to name one topic and ``TopicPattern`` to match several; the
@@ -242,7 +242,7 @@ class MessageMetadata:
 
 
 @dataclass(frozen=True, kw_only=True)
-class Message(Generic[T]):
+class Message[T]:
     """A deserialized payload plus metadata for this delivery."""
 
     payload: T

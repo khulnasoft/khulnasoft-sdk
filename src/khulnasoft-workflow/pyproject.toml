@@ -7,7 +7,7 @@ name = "khulnasoft-workflow"
 dynamic = ["version", "dependencies"]
 description = "Python SDK for Khulnasoft Workflows"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE", "LICENSE.*"]
 
@@ -16,7 +16,7 @@ path = "_khulnasoft_hatch_build.py"
 
 [tool.khulnasoft.release.dependencies]
 dependencies = [
-    "khulnasoft-internal-core>=0.2.0,<0.3.0",
+    "khulnasoft-internal-core>=0.2.0,<0.4.0",
     "khulnasoft-headers>=0.6.0",
     "khulnasoft-oidc>=0.8.0",
     "khulnasoft-queue>=0.8.0",

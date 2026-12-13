@@ -100,7 +100,7 @@ cache.prime_runtime_cache({
 
 ## Requirements
 
-Python 3.10 or later. Dependencies:
+Python 3.12 or later. Dependencies:
 - `khulnasoft-headers`
 - `khulnasoft-internal-telemetry`
 - `httpx2`

@@ -78,7 +78,7 @@ src/khulnasoft-internal-core/khulnasoft/
 
 ## Requirements
 
-Python 3.10 or later. Dependencies:
+Python 3.12 or later. Dependencies:
 - `httpx2`
 - `anyio`
 - `typing-extensions` (<3.12)

@@ -53,8 +53,7 @@ def _check_domains(
 ) -> None:
     if allowed_domains and blocked_domains:
         raise ValueError(
-            f"anthropic.{tool_name}: pass only one of "
-            "`allowed_domains` or `blocked_domains`"
+            f"anthropic.{tool_name}: pass only one of `allowed_domains` or `blocked_domains`"
         )
 
 
@@ -126,9 +125,7 @@ def code_execution() -> types.tools.Tool:
     return types.tools.Tool(
         kind="provider",
         name="code_execution",
-        tool_config=types.tools.ToolConfig(
-            id="anthropic.code_execution_20260120"
-        ),
+        tool_config=types.tools.ToolConfig(id="anthropic.code_execution_20260120"),
     )
 
 

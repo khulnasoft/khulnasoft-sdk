@@ -2,7 +2,7 @@
 
 from collections.abc import Awaitable, Callable
 from datetime import timedelta
-from typing import Annotated, TypeAlias
+from typing import Annotated
 
 from pydantic import Field, field_validator
 
@@ -16,7 +16,7 @@ DEFAULT_CONNECT_API_BASE_URL = DEFAULT_API_BASE_URL
 DEFAULT_VALIDITY_BUFFER = timedelta(seconds=30)
 DEFAULT_TOKEN_CACHE_SIZE = 100
 
-KhulnasoftTokenInput: TypeAlias = str | Callable[[], str | Awaitable[str]]
+KhulnasoftTokenInput = str | Callable[[], str | Awaitable[str]]
 """A platform identity token, or a callable resolving one at call time.
 
 Prefer the callable form for anything long-lived: OIDC tokens are short-lived,
@@ -29,7 +29,7 @@ plain synchronous callable when calling `khulnasoft.connect.sync`.
 """
 
 
-ConnectCredentialsFactory: TypeAlias = Callable[[], Awaitable[str]]
+ConnectCredentialsFactory = Callable[[], Awaitable[str]]
 """Resolves the deployment's Khulnasoft OIDC token.
 
 A callable rather than a `Protocol`, so it can be a validated field of

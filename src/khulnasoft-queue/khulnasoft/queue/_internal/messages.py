@@ -4,7 +4,7 @@ from typing import TypeVar, cast
 
 from collections.abc import AsyncIterator
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from .constants import (
     HEADER_CONTENT_TYPE,
@@ -22,7 +22,6 @@ from .types import (
     Message,
     MessageMetadata,
     RawHeaders,
-    ReceiptHandle,
     Transport,
 )
 
@@ -35,7 +34,7 @@ def _ensure_sanitized_name(value: str | SanitizedName) -> SanitizedName:
     return SanitizedName(value)
 
 
-async def message_from_part_async(
+async def message_from_part_async[T](
     topic: str,
     consumer_group: str | SanitizedName,
     transport: Transport[T],
@@ -83,18 +82,18 @@ def _message_metadata_from_part(
         ),
         topic=topic,
         consumer_group=_ensure_sanitized_name(consumer_group),
-        receipt_handle=ReceiptHandle(receipt_handle),
+        receipt_handle=str(receipt_handle),
         content_type=headers.get(HEADER_CONTENT_TYPE, ""),
     )
 
 
-def message_with_region(message: Message[T], region: str | None) -> Message[T]:
+def message_with_region[T](message: Message[T], region: str | None) -> Message[T]:
     if region is None:
         return message
     return Message(payload=message.payload, metadata=replace(message.metadata, region=region))
 
 
-def sync_message_payload(message: Message[T]) -> Message[T]:
+def sync_message_payload[T](message: Message[T]) -> Message[T]:
     if isinstance(message.payload, AsyncStreamPayload):
         return Message(payload=cast("T", message.payload.to_sync()), metadata=message.metadata)
     if isinstance(message.payload, AsyncTextStreamPayload):
@@ -118,5 +117,5 @@ def parse_optional_datetime(value: str | None, header_name: str) -> datetime | N
     except ValueError as exc:
         raise ValueError(f"invalid {header_name} header: {value!r}") from exc
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)

@@ -29,9 +29,7 @@ class OpenAIPydantic(Protocol):
 def import_sdk(*, provider: str = "openai") -> OpenAISDK:
     return cast(
         "OpenAISDK",
-        _optional.import_optional_sdk(
-            "openai", provider=provider, extra="openai"
-        ),
+        _optional.import_optional_sdk("openai", provider=provider, extra="openai"),
     )
 
 

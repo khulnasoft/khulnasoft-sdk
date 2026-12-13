@@ -16,6 +16,7 @@ from khulnasoft.ai.types.builders import (
     tool_result_part,
     user_message,
 )
+from khulnasoft.ai.types.messages import TextPart, ToolResultPart
 
 
 class TestMessage:
@@ -23,20 +24,27 @@ class TestMessage:
         msg = message("hello", role="user")
         assert msg.role == "user"
         assert len(msg.parts) == 1
-        assert msg.parts[0].text == "hello"
+        part = msg.parts[0]
+        assert isinstance(part, TextPart)
+        assert part.text == "hello"
 
     def test_with_part(self):
         msg = message(text_part("hello"), role="user")
         assert msg.role == "user"
         assert len(msg.parts) == 1
-        assert msg.parts[0].text == "hello"
+        part = msg.parts[0]
+        assert isinstance(part, TextPart)
+        assert part.text == "hello"
 
     def test_mixed_content(self):
         msg = message("hello", text_part(" world"), role="assistant")
         assert msg.role == "assistant"
         assert len(msg.parts) == 2
-        assert msg.parts[0].text == "hello"
-        assert msg.parts[1].text == " world"
+        first, second = msg.parts
+        assert isinstance(first, TextPart)
+        assert isinstance(second, TextPart)
+        assert first.text == "hello"
+        assert second.text == " world"
 
     def test_invalid_type_raises(self):
         with pytest.raises(TypeError):
@@ -47,21 +55,27 @@ class TestUserMessage:
     def test_creates_user_role(self):
         msg = user_message("hello")
         assert msg.role == "user"
-        assert msg.parts[0].text == "hello"
+        part = msg.parts[0]
+        assert isinstance(part, TextPart)
+        assert part.text == "hello"
 
 
 class TestSystemMessage:
     def test_creates_system_role(self):
         msg = system_message("instructions")
         assert msg.role == "system"
-        assert msg.parts[0].text == "instructions"
+        part = msg.parts[0]
+        assert isinstance(part, TextPart)
+        assert part.text == "instructions"
 
 
 class TestAssistantMessage:
     def test_creates_assistant_role(self):
         msg = assistant_message("response")
         assert msg.role == "assistant"
-        assert msg.parts[0].text == "response"
+        part = msg.parts[0]
+        assert isinstance(part, TextPart)
+        assert part.text == "response"
 
 
 class TestToolMessage:
@@ -69,7 +83,9 @@ class TestToolMessage:
         msg = tool_message(tool_call_id="tc-1", result="ok")
         assert msg.role == "tool"
         assert len(msg.parts) == 1
-        assert msg.parts[0].tool_call_id == "tc-1"
+        part = msg.parts[0]
+        assert isinstance(part, ToolResultPart)
+        assert part.tool_call_id == "tc-1"
 
 
 class TestTextPart:
@@ -89,8 +105,11 @@ class TestContentOutput:
     def test_creates_content_output(self):
         co = content_output(text_part("a"), text_part("b"))
         assert len(co.value) == 2
-        assert co.value[0].text == "a"
-        assert co.value[1].text == "b"
+        first, second = co.value
+        assert isinstance(first, TextPart)
+        assert isinstance(second, TextPart)
+        assert first.text == "a"
+        assert second.text == "b"
 
 
 class TestToolResultPart:

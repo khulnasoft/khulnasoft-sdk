@@ -98,7 +98,7 @@ def default_class_id(cls: type) -> str:
     return f"{CLASS_ID_PREFIX}{cls.__module__}//{cls.__qualname__}"
 
 
-def register_serializable(
+def register_serializable[T](
     cls: type[T],
     *,
     class_id: str | None = None,
@@ -162,7 +162,7 @@ def register_serializable(
     )
 
 
-def serializable(cls: type[T] | None = None, *, class_id: str | None = None) -> Any:
+def serializable[T](cls: type[T] | None = None, *, class_id: str | None = None) -> Any:
     """Register a class for the wire, as a decorator.
 
     Usable bare or with a ``class_id``::

@@ -7,7 +7,7 @@ from enum import IntEnum
 from pathlib import PurePosixPath
 from subprocess import CalledProcessError
 from types import MappingProxyType
-from typing import Any, Final, Literal, Protocol, TypeAlias, TypeVar, cast
+from typing import Any, Final, Literal, TypeVar, cast
 
 from pydantic import (
     BaseModel,
@@ -19,14 +19,21 @@ from pydantic import (
 
 from khulnasoft._internal.core.polyfills import StrEnum
 from khulnasoft._internal.core.time import SECOND, coerce_duration, to_ms_int
+from khulnasoft.drives import (
+    DriveHandle as DriveHandle,
+    DriveMount,
+    DriveMountMode,
+    DriveReference,
+    DriveSnapshotHandle,
+)
 
-JSONValue: TypeAlias = PydanticJsonValue
-JSONObject: TypeAlias = dict[str, JSONValue]
-PrivateSandboxParameters: TypeAlias = Mapping[str, JSONValue]
+JSONValue = PydanticJsonValue
+JSONObject = dict[str, JSONValue]
+PrivateSandboxParameters = Mapping[str, JSONValue]
 NO_PRIVATE_PARAMETERS: Final[PrivateSandboxParameters] = MappingProxyType({})
-DurationInput: TypeAlias = int | float | timedelta | None
-FailoverRegionsInput: TypeAlias = Iterable[str] | None
-RemotePath: TypeAlias = str | PurePosixPath
+DurationInput = int | float | timedelta | None
+FailoverRegionsInput = Iterable[str] | None
+RemotePath = str | PurePosixPath
 _MIN_SNAPSHOT_EXPIRATION = timedelta(days=1)
 _MAX_SNAPSHOT_EXPIRATION = timedelta(days=365 * 10)
 _ZERO_DELTA = timedelta(0)
@@ -533,7 +540,7 @@ class SnapshotExpiration:
         object.__setattr__(self, "value", normalized)
 
 
-SnapshotExpirationInput: TypeAlias = int | float | timedelta | SnapshotExpiration | None
+SnapshotExpirationInput = int | float | timedelta | SnapshotExpiration | None
 
 
 def _parse_snapshot_expiration(value: object) -> SnapshotExpiration | None:
@@ -575,50 +582,18 @@ class DirectoryEntry:
     kind: Literal["file", "directory", "symlink", "other"]
 
 
-class DriveHandle(Protocol):
-    @property
-    def name(self) -> str: ...
-
-    @property
-    def project_id(self) -> str: ...
-
-    @property
-    def region(self) -> str: ...
-
-
-DriveReference: TypeAlias = str | DriveHandle
-
-
-DriveMountMode: TypeAlias = Literal["snapshot", "read-write"]
-
-
-@dataclass(frozen=True, slots=True)
-class DriveMount:
-    """Configure how a Drive is mounted in a sandbox."""
-
-    drive: DriveReference
-    mode: DriveMountMode = "read-write"
-
-    def __post_init__(self) -> None:
-        if self.mode not in {"snapshot", "read-write"}:
-            raise ValueError("Drive mount mode must be 'snapshot' or 'read-write'")
-
-    def to_api_dict(self) -> JSONObject:
-        name = self.drive if isinstance(self.drive, str) else self.drive.name
-        return {"drive": name, "mode": self.mode}
-
-
 @dataclass(frozen=True, slots=True)
 class SandboxMount:
     """Drive mount returned as part of a sandbox's actual configuration."""
 
     drive: str
     mode: DriveMountMode
+    snapshot: str | None = None
 
 
-DriveMountInput: TypeAlias = DriveMount | DriveReference
+DriveMountInput = DriveMount | DriveSnapshotHandle | DriveReference
 _RemotePathT = TypeVar("_RemotePathT", bound=RemotePath)
-DriveMountsInput: TypeAlias = Mapping[_RemotePathT, DriveMountInput]
+DriveMountsInput = Mapping[_RemotePathT, DriveMountInput]
 _RESERVED_DRIVE_MOUNT_PATHS = frozenset({"/run/cell", "/run/khulnasoft/share"})
 
 
@@ -644,8 +619,8 @@ def _canonicalize_drive_mount_path(path: RemotePath) -> PurePosixPath:
     return PurePosixPath(canonical)
 
 
-def _serialize_drive_mounts(
-    mounts: DriveMountsInput[_RemotePathT] | None,
+def _serialize_drive_mounts[RemotePathT: RemotePath](
+    mounts: DriveMountsInput[RemotePathT] | None,
     *,
     project_id: str,
     region: str | None,
@@ -668,22 +643,41 @@ def _serialize_drive_mounts(
         raise ValueError("Drive mount paths cannot overlap")
 
     serialized: dict[str, JSONObject] = {}
-    drive_names: set[str] = set()
+    seen_mounts: set[tuple[str, str | None]] = set()
     drive_regions: set[str] = set()
     for path, (_, value) in zip(paths, mount_entries, strict=True):
-        mount = value if isinstance(value, DriveMount) else DriveMount(value)
-        drive = mount.drive
-        name = drive if isinstance(drive, str) else drive.name
-        if name in drive_names:
-            raise ValueError(f"Drive {name!r} can be mounted only once")
-        drive_names.add(name)
-        if not isinstance(drive, str):
-            if project_id.startswith("prj_") and drive.project_id != project_id:
+        if isinstance(value, DriveMount):
+            mount = value
+            drive = mount.drive
+            name = drive if isinstance(drive, str) else drive.name
+            source_project_id = None if isinstance(drive, str) else drive.project_id
+            source_region = None if isinstance(drive, str) else drive.region
+        elif isinstance(value, DriveSnapshotHandle):
+            mount = DriveMount(value.drive_name, mode="snapshot", snapshot=value.name)
+            name = value.drive_name
+            source_project_id = value.project_id
+            source_region = value.region
+        else:
+            mount = DriveMount(value)
+            drive = mount.drive
+            name = drive if isinstance(drive, str) else drive.name
+            source_project_id = None if isinstance(drive, str) else drive.project_id
+            source_region = None if isinstance(drive, str) else drive.region
+
+        mount_key = (name, mount.snapshot)
+        if mount_key in seen_mounts:
+            if mount.snapshot is None:
+                raise ValueError(f"Drive {name!r} can be mounted only once")
+            raise ValueError(f"Drive snapshot {name!r}/{mount.snapshot!r} can be mounted only once")
+        seen_mounts.add(mount_key)
+        if source_project_id is not None:
+            if project_id.startswith("prj_") and source_project_id != project_id:
                 raise ValueError(
-                    f"Drive {drive.name!r} belongs to project {drive.project_id!r}, "
+                    f"Drive {name!r} belongs to project {source_project_id!r}, "
                     f"not sandbox project {project_id!r}"
                 )
-            drive_regions.add(drive.region)
+        if source_region is not None:
+            drive_regions.add(source_region)
         serialized[str(path)] = mount.to_api_dict()
 
     if len(drive_regions) > 1:
@@ -826,7 +820,7 @@ class SnapshotSource(_InputModel):
     snapshot_id: str = Field(serialization_alias="snapshotId")
 
 
-SandboxSource: TypeAlias = GitSource | TarballSource | SnapshotSource
+SandboxSource = GitSource | TarballSource | SnapshotSource
 
 
 class SandboxResources(_InputModel):
@@ -864,8 +858,8 @@ class SnapshotRetention(_InputModel):
         return data
 
 
-SnapshotRetentionUpdate: TypeAlias = SnapshotRetention | None | _Omitted
-NetworkIdUpdate: TypeAlias = str | None | _Omitted
+SnapshotRetentionUpdate = SnapshotRetention | None | _Omitted
+NetworkIdUpdate = str | None | _Omitted
 
 
 class TagFilter(_InputModel):
@@ -906,7 +900,7 @@ class SandboxQueryByCurrentSnapshotId(_InputModel):
     sort_order: Literal["asc", "desc"] = "desc"
 
 
-SandboxQuery: TypeAlias = (
+SandboxQuery = (
     SandboxQueryByCreatedAt
     | SandboxQueryByName
     | SandboxQueryByStatusUpdatedAt
@@ -940,7 +934,7 @@ class DriveQueryByName(_InputModel):
     name_prefix: str | None = None
 
 
-DriveQuery: TypeAlias = DriveQueryByCreatedAt | DriveQueryByUpdatedAt | DriveQueryByName
+DriveQuery = DriveQueryByCreatedAt | DriveQueryByUpdatedAt | DriveQueryByName
 
 
 class ProcessLog(BaseModel):

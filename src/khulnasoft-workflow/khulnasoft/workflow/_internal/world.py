@@ -4,25 +4,17 @@ import json
 import os
 import pathlib
 import re
-import sys
 from collections.abc import AsyncGenerator, AsyncIterator, Mapping, Sequence
 from datetime import datetime
 from typing import (
     TYPE_CHECKING,
     Annotated,
     Any,
-    Generic,
     Literal,
     Protocol,
-    TypeAlias,
     TypeVar,
     overload,
 )
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
 
 import pydantic
 import semver
@@ -37,9 +29,9 @@ if TYPE_CHECKING:
     from .serialization import PayloadEncoder
 
 T = TypeVar("T")
-QueuePrefix: TypeAlias = str
+QueuePrefix = str
 # OpenTelemetry trace context for distributed tracing
-TraceCarrier: TypeAlias = dict[str, str]
+TraceCarrier = dict[str, str]
 
 _QUEUE_NAMESPACE_PATTERN = re.compile(r"^[a-z][a-z0-9]*$")
 
@@ -166,7 +158,7 @@ class BaseModel(pydantic.BaseModel):
         return cls.model_validate(data, by_alias=True, by_name=False)
 
 
-class WireAdaptor(Generic[T]):
+class WireAdaptor[T]:
     def __init__(self, tp: Any) -> None:
         self._adaptor: pydantic.TypeAdapter[T] = pydantic.TypeAdapter(tp)
 
@@ -275,15 +267,15 @@ class HealthCheckPayload(BaseModel):
     run_id: str | None = pydantic.Field(default=None, alias="runId", exclude_if=lambda e: e is None)
 
 
-QueuePayload: TypeAlias = WorkflowInvokePayload | HealthCheckPayload
+QueuePayload = WorkflowInvokePayload | HealthCheckPayload
 QueuePayloadAdaptor: WireAdaptor[QueuePayload] = WireAdaptor(QueuePayload)
 
 
-WorkflowRunStatus: TypeAlias = Literal["pending", "running", "completed", "failed", "cancelled"]
-StepStatus: TypeAlias = Literal["pending", "running", "completed", "failed", "cancelled"]
+WorkflowRunStatus = Literal["pending", "running", "completed", "failed", "cancelled"]
+StepStatus = Literal["pending", "running", "completed", "failed", "cancelled"]
 
 
-class _ContextWrapper(Generic[T]):
+class _ContextWrapper[T]:
     def __init__(self, value: T):
         self.value = value
 
@@ -383,7 +375,7 @@ class FailedWorkflowRun(BaseWorkflowRun):
     completed_at: datetime = pydantic.Field(alias="completedAt")
 
 
-WorkflowRun: TypeAlias = Annotated[
+WorkflowRun = Annotated[
     NonFinalWorkflowRun | CancelledWorkflowRun | CompletedWorkflowRun | FailedWorkflowRun,
     pydantic.Field(discriminator="status"),
 ]
@@ -438,7 +430,7 @@ class FailedWorkflowStep(BaseWorkflowStep):
     completed_at: datetime = pydantic.Field(alias="completedAt")
 
 
-WorkflowStep: TypeAlias = Annotated[
+WorkflowStep = Annotated[
     NonFinalWorkflowStep | CancelledWorkflowStep | CompletedWorkflowStep | FailedWorkflowStep,
     pydantic.Field(discriminator="status"),
 ]
@@ -670,7 +662,7 @@ class StepAttributeWriter(BaseModel):
     attempt: int
 
 
-AttributeWriter: TypeAlias = Annotated[
+AttributeWriter = Annotated[
     WorkflowAttributeWriter | StepAttributeWriter,
     pydantic.Field(discriminator="type"),
 ]
@@ -944,7 +936,7 @@ class NoopEvent(BaseEvent):
     )
 
 
-CreateEventRequest: TypeAlias = (
+CreateEventRequest = (
     RunStartedEvent
     | RunCompletedEvent
     | RunFailedEvent
@@ -961,7 +953,7 @@ CreateEventRequest: TypeAlias = (
     | WaitCreatedEvent
     | WaitCompletedEvent
 )
-Event: TypeAlias = Annotated[
+Event = Annotated[
     (
         RunCreatedEvent
         | RunStartedEvent
@@ -1001,7 +993,7 @@ class PaginationOptions(BaseModel):
     )
 
 
-class PaginatedResult(BaseModel, Generic[T]):
+class PaginatedResult[T](BaseModel):
     data: list[T]
     cursor: str | None
     has_more: bool = pydantic.Field(alias="hasMore")

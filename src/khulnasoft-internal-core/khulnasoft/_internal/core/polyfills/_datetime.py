@@ -1,5 +1,3 @@
-from datetime import timezone
-
-UTC = timezone.utc
+from datetime import UTC
 
 __all__ = ("UTC",)

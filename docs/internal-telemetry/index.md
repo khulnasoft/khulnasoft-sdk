@@ -41,7 +41,7 @@ src/khulnasoft-internal-telemetry/khulnasoft/internal/telemetry/
 
 ## Requirements
 
-Python 3.10 or later. Dependencies:
+Python 3.12 or later. Dependencies:
 - `httpx2`
 - `khulnasoft-oidc`
 

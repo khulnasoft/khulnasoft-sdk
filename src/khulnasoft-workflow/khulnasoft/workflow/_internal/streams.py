@@ -74,7 +74,7 @@ def read_stream(
 
 
 @overload
-def read_stream(
+def read_stream[Chunk](
     run_id: str, name: str, *, type: type[Chunk], start_index: int | None = None
 ) -> AsyncGenerator[Chunk, None]: ...
 

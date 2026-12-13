@@ -12,6 +12,7 @@ def mock_env_clear(monkeypatch: pytest.MonkeyPatch) -> Generator[None, None, Non
     env_vars_to_clear = [
         "KHULNASOFT_TOKEN",
         "KHULNASOFT_TEAM_ID",
+        "KHULNASOFT_ORG_ID",
         "KHULNASOFT_PROJECT_ID",
         "BLOB_READ_WRITE_TOKEN",
         "BLOB_STORE_ID",

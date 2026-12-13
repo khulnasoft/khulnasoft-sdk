@@ -1,13 +1,13 @@
 """Shared pydantic base for every Connect value type."""
 
 from collections.abc import Iterable, Mapping
-from typing import Annotated, Any, TypeAlias
+from typing import Annotated, Any
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationError
 
 from khulnasoft.connect._internal.errors import ConnectValidationError
 
-StringContainer: TypeAlias = list[str] | tuple[str, ...] | set[str] | frozenset[str]
+StringContainer = list[str] | tuple[str, ...] | set[str] | frozenset[str]
 """A container of strings, spelled as concrete types so `str` is not one of them.
 
 `str` satisfies `Sequence[str]`, so a parameter typed that way accepts
@@ -42,7 +42,7 @@ def coerce_string_container(value: Any) -> Any:
     return tuple(value) if isinstance(value, Iterable) else value
 
 
-StringField: TypeAlias = Annotated[StringContainer, BeforeValidator(coerce_string_container)]
+StringField = Annotated[StringContainer, BeforeValidator(coerce_string_container)]
 """A `StringContainer` as a model field: any container in, a tuple stored."""
 
 

@@ -52,9 +52,7 @@ class _StreamExecutor(Protocol):
 
 @runtime_checkable
 class _GenerateExecutor(Protocol):
-    async def _do_generate(
-        self, request: _StreamRequest
-    ) -> types.messages.Message: ...
+    async def _do_generate(self, request: _StreamRequest) -> types.messages.Message: ...
 
 
 class _Executor:
@@ -73,9 +71,7 @@ class _Executor:
         ):
             yield ev
 
-    async def _do_generate(
-        self, request: _StreamRequest
-    ) -> types.messages.Message:
+    async def _do_generate(self, request: _StreamRequest) -> types.messages.Message:
         return await request.model.provider.generate(
             request.model,
             request.messages,
@@ -165,9 +161,7 @@ class Stream(Generic[StreamOutputT]):
         ``stream.message`` keeps ``message``'s id; the parts are rebuilt
         from the stream.
         """
-        seed = types.messages.Message(
-            id=message.id, role=message.role, parts=[]
-        )
+        seed = types.messages.Message(id=message.id, role=message.role, parts=[])
         return cls(
             types.message_hydrator._replay_message_events(message),
             seed_message=seed,
@@ -198,8 +192,7 @@ class Stream(Generic[StreamOutputT]):
         except StopAsyncIteration:
             if not self._hydrator.ended:
                 raise errors.ProviderIncompleteResponseError(
-                    "provider stream ended without a finish event; "
-                    "the response is incomplete",
+                    "provider stream ended without a finish event; the response is incomplete",
                     # Premature termination is a transient transport or
                     # provider failure: worth retrying.
                     is_retryable=True,
@@ -209,26 +202,18 @@ class Stream(Generic[StreamOutputT]):
         # Milestones on the live span: replayed work gets no synthetic
         # timings (span.replay covers the replay branch of ``stream()``,
         # event.replay covers individual synthetic events).
-        if (
-            self._span is not None
-            and not self._span.replay
-            and not event.replay
-        ):
+        if self._span is not None and not self._span.replay and not event.replay:
             if isinstance(event, types.events.StreamEnd):
                 # ``ended_at`` on the span includes whatever the
                 # consumer did while the stream was open (tool
                 # dispatch, ...); this marks the true model latency.
                 self._span.add_event(telemetry.RESPONSE_COMPLETE)
                 await self._span.push()
-            elif not self._first_output_seen and not isinstance(
-                event, types.events.StreamStart
-            ):
+            elif not self._first_output_seen and not isinstance(event, types.events.StreamStart):
                 # Any first output — a start, a delta when the provider
                 # skips starts, a file, a builtin tool result.
                 self._first_output_seen = True
-                self._span.add_event(
-                    telemetry.FIRST_TOKEN, event_type=type(event).__name__
-                )
+                self._span.add_event(telemetry.FIRST_TOKEN, event_type=type(event).__name__)
                 await self._span.push()
         return event
 
@@ -370,10 +355,7 @@ def stream(
     """
     if context is not None:
         if model is not None or messages is not None or tools is not None:
-            raise TypeError(
-                "stream() takes either model/messages/tools or context=, "
-                "not both"
-            )
+            raise TypeError("stream() takes either model/messages/tools or context=, not both")
         model = context.model
         messages = context.messages
         tools = context.tools
@@ -382,9 +364,7 @@ def stream(
         if params is None:
             params = context.params
     elif model is None or messages is None:
-        raise TypeError(
-            "stream() requires either model and messages or context="
-        )
+        raise TypeError("stream() requires either model and messages or context=")
 
     return _stream(
         model=model,
@@ -496,8 +476,7 @@ async def experimental_generate(
     if context is not None:
         if model is not None or messages is not None or tools is not None:
             raise TypeError(
-                "experimental_generate() takes either model/messages/tools "
-                "or context=, not both"
+                "experimental_generate() takes either model/messages/tools or context=, not both"
             )
         model = context.model
         messages = context.messages
@@ -507,10 +486,7 @@ async def experimental_generate(
         if params is None:
             params = context.params
     elif model is None or messages is None:
-        raise TypeError(
-            "experimental_generate() requires either model and messages "
-            "or context="
-        )
+        raise TypeError("experimental_generate() requires either model and messages or context=")
 
     request = _StreamRequest(
         model=model,

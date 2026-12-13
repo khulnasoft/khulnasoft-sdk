@@ -4,7 +4,7 @@ import importlib.util
 import json
 import subprocess
 from collections.abc import Sequence
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
@@ -896,12 +896,12 @@ def test_release_stages_commits_pushes_and_opens_pr(
     )
     package = workspace.Package("pkg", package_path, package_path / "version.py", ())
     calls: list[list[str]] = []
-    fixed_now = datetime(2026, 7, 10, 12, 34, 56, tzinfo=timezone.utc)
+    fixed_now = datetime(2026, 7, 10, 12, 34, 56, tzinfo=UTC)
 
     class FakeDatetime(datetime):
         @classmethod
         def now(cls, tz: object = None) -> FakeDatetime:  # noqa: ANN401
-            assert tz is timezone.utc
+            assert tz is UTC
             return cast("FakeDatetime", fixed_now)
 
     monkeypatch.setattr(release, "ROOT", root)
@@ -1491,7 +1491,7 @@ def test_validate_fragment_kind_rejects_unknown_type() -> None:
 
 
 def test_write_news_fragment_uses_utc_timestamp_and_collision_suffix(tmp_path: Path) -> None:
-    timestamp = datetime(2026, 7, 10, 12, 34, 56, tzinfo=timezone.utc)
+    timestamp = datetime(2026, 7, 10, 12, 34, 56, tzinfo=UTC)
     package_dir = tmp_path / "changes/pkg"
     package_dir.mkdir(parents=True)
     (package_dir / "20260710123456.bugfix.md").write_text("Existing.\n", encoding="utf-8")
@@ -2028,6 +2028,70 @@ def test_vendored_requirements_are_derived_from_release_deps_and_lock(
         )
         == ()
     )
+
+
+def test_lock_versions_pick_resolution_for_minimum_python(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    lock = tmp_path / "uv.lock"
+    lock.write_text(
+        """
+version = 1
+requires-python = ">=3.10"
+
+[[package]]
+name = "httpx2"
+version = "2.14.0"
+resolution-markers = ["python_full_version < '3.11'"]
+
+[[package]]
+name = "httpx2"
+version = "2.16.0"
+resolution-markers = ["python_full_version >= '3.11'"]
+
+[[package]]
+name = "django"
+version = "5.2.18"
+resolution-markers = [
+    "python_full_version == '3.11.*'",
+    "python_full_version < '3.11'",
+]
+
+[[package]]
+name = "django"
+version = "6.1.2"
+resolution-markers = ["python_full_version >= '3.12'"]
+
+[[package]]
+name = "anyio"
+version = "4.15.1"
+""",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(bundle_release, "ROOT", tmp_path)
+
+    assert bundle_release._lock_versions() == {  # noqa: SLF001
+        "httpx2": "2.14.0",
+        "django": "5.2.18",
+        "anyio": "4.15.1",
+    }
+
+
+def test_minimum_python_version_tracks_lock_floor(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    lock = tmp_path / "uv.lock"
+    lock.write_text(
+        """
+version = 1
+requires-python = ">=3.12"
+""",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(bundle_release, "ROOT", tmp_path)
+    bundle_release._minimum_python_version.cache_clear()  # noqa: SLF001
+
+    assert bundle_release._minimum_python_version() == "3.12"  # noqa: SLF001
 
 
 def test_shared_bundle_package_is_generated(

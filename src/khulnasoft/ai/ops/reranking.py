@@ -44,9 +44,7 @@ class RerankParams:
 
     top_n: int | None = None
     """Return only the top N documents; all documents when ``None``."""
-    provider_options: Mapping[str, Any] = dataclasses.field(
-        default_factory=dict
-    )
+    provider_options: Mapping[str, Any] = dataclasses.field(default_factory=dict)
     """Provider-specific options, keyed by provider name."""
 
 
@@ -75,9 +73,7 @@ async def rerank(
         top_n=params.top_n,
     )
     async with telemetry.span(data) as sp:
-        item = await model.provider.rerank(
-            model, documents, query, params=params
-        )
+        item = await model.provider.rerank(model, documents, query, params=params)
         sp.data.usage = item.usage
         sp.data.output_count = len(item.value)
         if item.warnings:

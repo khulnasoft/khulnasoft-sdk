@@ -1,0 +1,28 @@
+# Auto-label pull requests based on the files they change.
+# See https://github.com/actions/labeler for the configuration format.
+
+python:
+  - changed-files:
+    - any-glob-to-any-file:
+      - "src/**/*.py"
+      - "tests/**/*.py"
+      - "integrations/**/*.py"
+      - "examples/**/*.py"
+
+documentation:
+  - changed-files:
+    - any-glob-to-any-file:
+      - "docs/**"
+      - "*.md"
+
+github-actions:
+  - changed-files:
+    - any-glob-to-any-file:
+      - ".github/**"
+
+dependencies:
+  - changed-files:
+    - any-glob-to-any-file:
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/dependabot.yml"

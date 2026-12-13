@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import dataclasses
 from collections.abc import Iterable, Mapping
-from typing import TYPE_CHECKING, Annotated, Any, Literal, TypedDict, overload
+from typing import TYPE_CHECKING, Annotated, Any, Literal, TypedDict, cast, overload
 
 import pydantic
 
@@ -39,9 +39,7 @@ if TYPE_CHECKING:
     from ...models.core import model as model_
 
 
-EvaluationInput = (
-    str | dict[str, pydantic.JsonValue] | list[pydantic.JsonValue]
-)
+EvaluationInput = str | dict[str, pydantic.JsonValue] | list[pydantic.JsonValue]
 
 
 class NoulCriteria(TypedDict, total=False):
@@ -140,9 +138,7 @@ class NoulAnswer(pydantic.BaseModel):
 class EvaluationParams:
     """Parameters for evaluation."""
 
-    provider_options: Mapping[str, Any] = dataclasses.field(
-        default_factory=dict
-    )
+    provider_options: Mapping[str, Any] = dataclasses.field(default_factory=dict)
     """Provider-specific options, keyed by provider name."""
 
 
@@ -156,7 +152,7 @@ _ANSWER_TYPES: dict[type[_Question], type[pydantic.BaseModel]] = {
     NoulQuestion: NoulAnswer,
 }
 _INPUT_ADAPTER: pydantic.TypeAdapter[EvaluationInput] = pydantic.TypeAdapter(
-    EvaluationInput,
+    cast(Any, EvaluationInput),
     config=pydantic.ConfigDict(allow_inf_nan=False, strict=True),
 )
 
@@ -207,9 +203,7 @@ async def evaluate(
     if isinstance(questions, pydantic.BaseModel):
         if output_type is None:
             raise TypeError("output_type is required for Pydantic questions")
-        if not isinstance(output_type, type) or not issubclass(
-            output_type, pydantic.BaseModel
-        ):
+        if not isinstance(output_type, type) or not issubclass(output_type, pydantic.BaseModel):
             raise TypeError("output_type must be a Pydantic model class")
 
         question_fields = type(questions).model_fields
@@ -246,10 +240,7 @@ async def evaluate(
             expected = _ANSWER_TYPES[type(question)]
             actual = answer_fields[name].annotation
             if actual is not expected:
-                raise TypeError(
-                    f"output field {name!r} must be annotated as "
-                    f"{expected.__name__}"
-                )
+                raise TypeError(f"output field {name!r} must be annotated as {expected.__name__}")
         normalized[name] = question
 
     # Start telemetry after local validation, immediately around provider work.
@@ -275,8 +266,8 @@ async def evaluate(
 
         if output_type is not None:
             # Typed mode validates the complete response into the user's model.
-            value: pydantic.BaseModel | dict[str, _Answer] = (
-                output_type.model_validate(raw_item.value)
+            value: pydantic.BaseModel | dict[str, _Answer] = output_type.model_validate(
+                raw_item.value
             )
         else:
             # Dynamic mode validates each value using its question's answer
@@ -305,7 +296,5 @@ async def evaluate(
         sp.data.usage = item.usage
         sp.data.answer_count = len(normalized)
         if item.warnings:
-            sp.data.warnings = [
-                warning.model_dump() for warning in item.warnings
-            ]
+            sp.data.warnings = [warning.model_dump() for warning in item.warnings]
         return item
